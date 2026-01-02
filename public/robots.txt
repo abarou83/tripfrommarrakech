@@ -1,0 +1,33 @@
+# Robots.txt - Tourify
+# Optimisé pour le SEO
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: http://localhost:8000/sitemap.xml
+
+# Empêcher l'indexation des pages d'administration
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /password/
+Disallow: /dashboard
+
+# Empêcher l'indexation des fichiers système
+Disallow: /storage/
+Disallow: /_ignition/
+
+# Crawler spécifiques
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Crawler agressifs (à bloquer si nécessaire)
+# User-agent: AhrefsBot
+# Disallow: /
+
+# Crawl-delay (optionnel, pour limiter la charge serveur)
+# Crawl-delay: 10

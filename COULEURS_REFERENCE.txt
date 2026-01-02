@@ -1,0 +1,87 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                  🎨 PALETTE TOURIFY - RÉFÉRENCE              ║
+╚═══════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────┐
+│  COULEURS PAR DÉFAUT                                        │
+└─────────────────────────────────────────────────────────────┘
+
+  PRIMARY    : #211951  🟦  Bleu foncé élégant
+  SECONDARY  : #836FFF  🟪  Violet lumineux
+  ACCENT     : #15F5BA  🟩  Cyan moderne
+  SUCCESS    : #22c55e  🟢  Vert standard
+
+┌─────────────────────────────────────────────────────────────┐
+│  RGB VALUES                                                 │
+└─────────────────────────────────────────────────────────────┘
+
+  PRIMARY    : rgb(33, 25, 81)
+  SECONDARY  : rgb(131, 111, 255)
+  ACCENT     : rgb(21, 245, 186)
+  SUCCESS    : rgb(34, 197, 94)
+
+┌─────────────────────────────────────────────────────────────┐
+│  USAGE                                                      │
+└─────────────────────────────────────────────────────────────┘
+
+  PRIMARY    → Boutons principaux, navigation, liens
+  SECONDARY  → Accents, hover, highlights
+  ACCENT     → CTA, badges spéciaux, promotions
+  SUCCESS    → Messages de succès, confirmations
+
+┌─────────────────────────────────────────────────────────────┐
+│  PRESETS DISPONIBLES                                        │
+└─────────────────────────────────────────────────────────────┘
+
+  1. DÉFAUT (Votre palette actuelle)
+     #211951 + #836FFF + #15F5BA
+
+  2. VIOLET
+     #9333ea + #ec4899 + #f97316
+
+  3. BLEU OCÉAN
+     #2563eb + #06b6d4 + #6366f1
+
+  4. VERT NATURE
+     #059669 + #14b8a6 + #0d9488
+
+  5. ROUGE PASSION
+     #dc2626 + #f43f5e + #ec4899
+
+┌─────────────────────────────────────────────────────────────┐
+│  COMMANDES UTILES                                           │
+└─────────────────────────────────────────────────────────────┘
+
+  Mettre à jour les couleurs:
+    .\update-colors.bat
+
+  Nettoyer le cache:
+    php artisan cache:clear
+    php artisan view:clear
+
+  Voir les couleurs actuelles:
+    php artisan tinker --execute="DB::table('site_settings')->where('group','colors')->get()"
+
+  Changer manuellement:
+    Admin → Personnalisation → Color Pickers
+
+┌─────────────────────────────────────────────────────────────┐
+│  FICHIERS MODIFIÉS                                          │
+└─────────────────────────────────────────────────────────────┘
+
+  ✓ database/migrations/2025_10_31_160000_create_site_settings_final.php
+  ✓ app/helpers.php
+  ✓ resources/views/components/dynamic-colors.blade.php
+  ✓ resources/views/admin/settings/index.blade.php
+  ✓ app/Models/SiteSetting.php (déjà à jour)
+
+╔═══════════════════════════════════════════════════════════════╗
+║  VOTRE SITE EST MAINTENANT CONFIGURÉ AVEC LES NOUVELLES     ║
+║  COULEURS ÉLÉGANTES !                                        ║
+╚═══════════════════════════════════════════════════════════════╝
+
+Rafraîchissez avec Ctrl+F5 ! 🚀
+
+
+
+
