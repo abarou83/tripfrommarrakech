@@ -27,14 +27,14 @@
     }
     
     $displayPrice = $promoPrice ?? $basePrice;
-    $formattedPrice = $displayPrice ? \App\Helpers\CurrencyHelper::format(\App\Helpers\CurrencyHelper::convert($displayPrice)) : 'À consulter';
+    $formattedPrice = $displayPrice ? \App\Helpers\CurrencyHelper::format(\App\Helpers\CurrencyHelper::convert($displayPrice)) : __('Consult');
 @endphp
 
 @if(!$hasActivePricings)
     <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
         <div class="text-center py-8">
             <i class="fas fa-exclamation-triangle text-yellow-500 text-4xl mb-4"></i>
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Tarifs non configurés</h3>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ __('Pricing not configured') }}</h3>
         </div>
     </div>
 @else
@@ -46,32 +46,31 @@
     <div class="mb-6 pb-6 border-b border-gray-200">
         <div class="text-center">
             @if($promoPrice && $basePrice)
-                <div class="text-sm text-gray-500 mb-1">Prix promotion</div>
-                <div class="text-3xl font-bold text-gray-900">
-                    <span class="line-through text-gray-400 text-xl mr-2">{{ \App\Helpers\CurrencyHelper::format(\App\Helpers\CurrencyHelper::convert($basePrice)) }}</span>
-                    <span style="color: {{ $primaryColor }};">{{ $formattedPrice }}</span>
+                <div class="text-sm text-gray-500 mb-2">{{ __('Promo price') }}</div>
+                <div class="flex items-baseline justify-center gap-2 flex-wrap">
+                    <span class="line-through text-gray-400 text-lg">{{ \App\Helpers\CurrencyHelper::format(\App\Helpers\CurrencyHelper::convert($basePrice)) }}</span>
+                    <span class="text-3xl font-bold" style="color: {{ $primaryColor }};">{{ $formattedPrice }}</span>
+                    <span class="text-xs text-gray-500">{{ __('per person') }}</span>
                 </div>
-                <div class="text-sm text-gray-500 mt-1">par personne</div>
             @elseif($displayPrice)
-                <div class="text-sm text-gray-500 mb-1">À partir de</div>
-                <div class="text-3xl font-bold text-gray-900">{{ $formattedPrice }}</div>
-                <div class="text-sm text-gray-500 mt-1">par personne</div>
+                <div class="flex items-baseline justify-center gap-2 flex-wrap">
+                    <span class="text-sm text-gray-500">{{ __('From') }}</span>
+                    <span class="text-3xl font-bold text-gray-900">{{ $formattedPrice }}</span>
+                    <span class="text-xs text-gray-500">{{ __('per person') }}</span>
+                </div>
             @else
-                <div class="text-3xl font-bold text-gray-900">À consulter</div>
+                <div class="text-3xl font-bold text-gray-900">{{ __('Consult') }}</div>
             @endif
         </div>
     </div>
 
     <!-- Date Field -->
     <div id="booking-date-field" class="mb-6 relative" x-data="{ showDateDropdown: false }" @click.away="showDateDropdown = false">
-        <label class="block text-sm font-semibold text-gray-700 mb-2">
-            <i class="fas fa-calendar-alt mr-2" style="color: {{ $primaryColor }};"></i>Date de départ *
-        </label>
         <button type="button" 
                 @click="showDateDropdown = !showDateDropdown; if(showDateDropdown) initCalendar();"
                 class="w-full flex items-center justify-between p-4 border-2 border-gray-300 rounded-lg hover:border-gray-400 transition-all bg-white text-left">
             <div class="flex-1">
-                <div class="text-sm font-semibold text-gray-900" x-text="selectedDate ? formatDate(selectedDate) : 'Sélectionner une date'"></div>
+                <div class="text-sm font-semibold text-gray-900" x-text="selectedDate ? formatDate(selectedDate) : @js(__('Select a date'))"></div>
                 <div class="text-xs text-gray-500 mt-1" x-show="selectedDate" x-text="getDateDayName(selectedDate)"></div>
             </div>
             <i class="fas fa-calendar-alt text-gray-400"></i>
@@ -90,48 +89,48 @@
              x-transition:leave="transition ease-in duration-150"
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
-             class="absolute w-full mt-2 bg-white rounded-lg shadow-xl border border-gray-200 p-4"
+             class="absolute w-full mt-2 bg-white rounded-lg shadow-xl border border-gray-200 p-2"
              style="transform-origin: top; z-index: 50;">
             
             <!-- Month Navigation -->
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between mb-2">
                 <button type="button" 
                         @click="previousMonth()"
                         :disabled="isPastMonth()"
-                        class="p-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                        class="p-1.5 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                         :style="!isPastMonth() ? 'color: {{ $primaryColor }};' : ''">
-                    <i class="fas fa-chevron-left"></i>
+                    <i class="fas fa-chevron-left text-sm"></i>
                 </button>
-                <div class="text-base font-bold text-gray-900" x-text="getCurrentMonthYear()"></div>
+                <div class="text-sm font-bold text-gray-900" x-text="getCurrentMonthYear()"></div>
                 <button type="button" 
                         @click="nextMonth()"
-                        class="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                        class="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
                         style="color: {{ $primaryColor }};">
-                    <i class="fas fa-chevron-right"></i>
+                    <i class="fas fa-chevron-right text-sm"></i>
                 </button>
             </div>
 
             <!-- Day Names -->
-            <div class="grid grid-cols-7 gap-1 mb-2">
-                <template x-for="day in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="day">
-                    <div class="text-center text-xs font-semibold text-gray-600 py-1" x-text="day"></div>
+            <div class="grid grid-cols-7 gap-0.5 mb-1">
+                <template x-for="day in [@js(__('Mon')), @js(__('Tue')), @js(__('Wed')), @js(__('Thu')), @js(__('Fri')), @js(__('Sat')), @js(__('Sun'))]" :key="day">
+                    <div class="text-center text-xs font-semibold text-gray-600 py-0.5" x-text="day"></div>
                 </template>
             </div>
 
             <!-- Calendar Days -->
-            <div class="grid grid-cols-7 gap-1">
-                <template x-for="day in calendarDays" :key="day.date">
+            <div class="grid grid-cols-7 gap-0.5">
+                <template x-for="(day, index) in calendarDays" :key="day.key || `${day.date}-${index}`">
                     <button type="button"
-                            @click="if(!day.disabled && !day.isOtherMonth) { selectDate(day.date); showDateDropdown = false; }"
-                            :disabled="day.disabled || day.isOtherMonth"
-                            class="aspect-square p-1.5 rounded-lg text-xs font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                            @click="handleDateClick(day)"
+                            :disabled="day.disabled"
+                            class="aspect-square p-0.5 rounded text-xs font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                             :class="{
-                                'bg-gray-100 text-gray-400 cursor-not-allowed': day.isOtherMonth,
-                                'bg-gray-200 text-gray-500 cursor-not-allowed': day.disabled && !day.isOtherMonth,
+                                'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 active:bg-gray-300': day.isOtherMonth && !day.disabled && !day.isSelected,
+                                'bg-gray-200 text-gray-500 cursor-not-allowed': day.disabled,
                                 'hover:bg-gray-100 text-gray-600 cursor-pointer': !day.isSelected && !day.disabled && !day.isOtherMonth,
                                 'bg-white text-gray-900 border-2': day.isToday && !day.isSelected && !day.disabled && !day.isOtherMonth
                             }"
-                            :style="day.isSelected ? 'background-color: {{ $primaryColor }}; color: white;' : ''">
+                            :style="day.isSelected ? 'background-color: {{ $primaryColor }}; color: white;' : (day.isOtherMonth && !day.disabled ? 'cursor: pointer !important;' : '')">
                         <span x-text="day.day"></span>
                     </button>
                 </template>
@@ -141,9 +140,6 @@
 
     <!-- Participants Field (Opens Dropdown) -->
     <div class="mb-6 relative" @click.away="showParticipantsDropdown = false">
-        <label class="block text-sm font-semibold text-gray-700 mb-2">
-            <i class="fas fa-users mr-2" style="color: {{ $primaryColor }};"></i>Participants *
-        </label>
         <button type="button" 
                 @click="showParticipantsDropdown = !showParticipantsDropdown"
                 class="w-full flex items-center justify-between p-4 border-2 border-gray-300 rounded-lg hover:border-gray-400 transition-all bg-white text-left">
@@ -173,8 +169,8 @@
             <!-- Adults -->
             <div class="flex items-center justify-between py-3 border-b border-gray-200">
                 <div class="flex-1">
-                    <div class="font-semibold text-gray-900 text-sm">Adultes</div>
-                    <div class="text-xs text-gray-500">13 ans et plus</div>
+                    <div class="font-semibold text-gray-900 text-sm">{{ __('Adults') }}</div>
+                    <div class="text-xs text-gray-500">{{ __('13 years and older') }}</div>
                 </div>
                 <div class="flex items-center space-x-3">
                     <button type="button" 
@@ -197,8 +193,8 @@
             <!-- Children -->
             <div class="flex items-center justify-between py-3 border-b border-gray-200">
                 <div class="flex-1">
-                    <div class="font-semibold text-gray-900 text-sm">Enfants</div>
-                    <div class="text-xs text-gray-500">2 à 12 ans</div>
+                    <div class="font-semibold text-gray-900 text-sm">{{ __('Children') }}</div>
+                    <div class="text-xs text-gray-500">{{ __('2 to 12 years') }}</div>
                 </div>
                 <div class="flex items-center space-x-3">
                     <button type="button" 
@@ -221,8 +217,8 @@
             <!-- Infants -->
             <div class="flex items-center justify-between py-3">
                 <div class="flex-1">
-                    <div class="font-semibold text-gray-900 text-sm">Bébés</div>
-                    <div class="text-xs text-gray-500">Moins de 2 ans</div>
+                    <div class="font-semibold text-gray-900 text-sm">{{ __('Babies') }}</div>
+                    <div class="text-xs text-gray-500">{{ __('Under 2 years') }}</div>
                 </div>
                 <div class="flex items-center space-x-3">
                     <button type="button" 
@@ -251,7 +247,7 @@
             class="w-full px-6 py-4 bg-primary text-white rounded-lg hover:opacity-90 font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
             style="background-color: {{ $primaryColor }};">
         <i class="fas fa-search mr-2"></i>
-        Check Availability
+        {{ __('Check Availability') }}
     </button>
 </div>
 
@@ -301,7 +297,11 @@ document.addEventListener('alpine:init', () => {
                 const isDisabled = dateTime < todayTime || dateStr < todayStr;
                 const isOtherMonth = date.getMonth() !== this.currentMonth;
 
+                // Créer une clé unique en combinant la date avec l'index pour éviter les doublons
+                const uniqueKey = `${this.currentYear}-${this.currentMonth}-${i}-${dateStr}`;
+
                 days.push({
+                    key: uniqueKey,
                     date: dateStr,
                     day: date.getDate(),
                     isToday,
@@ -355,8 +355,30 @@ document.addEventListener('alpine:init', () => {
         },
 
         getCurrentMonthYear() {
-            const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            const months = [@js(__('January')), @js(__('February')), @js(__('March')), @js(__('April')), @js(__('May')), @js(__('June')), @js(__('July')), @js(__('August')), @js(__('September')), @js(__('October')), @js(__('November')), @js(__('December'))];
             return months[this.currentMonth] + ' ' + this.currentYear;
+        },
+
+        handleDateClick(day) {
+            // Empêcher le clic si le jour est désactivé
+            if (day.disabled) {
+                return false;
+            }
+            
+            // Si c'est un jour du mois suivant/précédent, changer le mois affiché d'abord
+            if (day.isOtherMonth) {
+                const selectedDateObj = new Date(day.date + 'T00:00:00');
+                this.currentMonth = selectedDateObj.getMonth();
+                this.currentYear = selectedDateObj.getFullYear();
+            }
+            
+            // Sélectionner la date
+            this.selectedDate = day.date;
+            
+            // Fermer le dropdown
+            this.showDateDropdown = false;
+            
+            return true;
         },
 
         selectDate(date) {
@@ -380,16 +402,16 @@ document.addEventListener('alpine:init', () => {
 
         formatDate(dateStr) {
             if (!dateStr) return '';
-            const date = new Date(dateStr);
-            const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-            return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
+            const date = new Date(dateStr + 'T00:00:00');
+            const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+            return date.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
         },
 
         getDateDayName(dateStr) {
             if (!dateStr) return '';
-            const date = new Date(dateStr);
-            const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-            return days[date.getDay()];
+            const date = new Date(dateStr + 'T00:00:00');
+            const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+            return date.toLocaleDateString(locale, { weekday: 'long' });
         },
 
         get totalParticipants() {
@@ -399,28 +421,28 @@ document.addEventListener('alpine:init', () => {
         getParticipantsSummary() {
             const total = this.totalParticipants;
             if (total === 1) {
-                return '1 participant';
+                return @js(__('1 participant'));
             }
-            return `${total} participants`;
+            return `${total} ` + @js(__('participants'));
         },
 
         getParticipantsDetail() {
             const parts = [];
             if (this.adults > 0) {
-                parts.push(`${this.adults} ${this.adults === 1 ? 'adulte' : 'adultes'}`);
+                parts.push(`${this.adults} ${this.adults === 1 ? @js(__('adult')) : @js(__('adults'))}`);
             }
             if (this.children > 0) {
-                parts.push(`${this.children} ${this.children === 1 ? 'enfant' : 'enfants'}`);
+                parts.push(`${this.children} ${this.children === 1 ? @js(__('child')) : @js(__('children'))}`);
             }
             if (this.infants > 0) {
-                parts.push(`${this.infants} ${this.infants === 1 ? 'bébé' : 'bébés'}`);
+                parts.push(`${this.infants} ${this.infants === 1 ? @js(__('baby')) : @js(__('babies'))}`);
             }
-            return parts.length > 0 ? parts.join(', ') : 'Aucun participant';
+            return parts.length > 0 ? parts.join(', ') : @js(__('No participant'));
         },
 
         validateStep1() {
             if (!this.selectedDate || this.totalParticipants < 1) {
-                alert('Veuillez sélectionner une date et au moins un participant.');
+                alert(@js(__('Please select a date and at least one participant.')));
                 return;
             }
 
@@ -431,7 +453,7 @@ document.addEventListener('alpine:init', () => {
             selectedDate.setHours(0, 0, 0, 0);
             
             if (selectedDate.getTime() < today.getTime()) {
-                alert('Vous ne pouvez pas sélectionner une date passée. Veuillez choisir une date à partir d\'aujourd\'hui.');
+                alert(@js(__('You cannot select a past date. Please choose a date from today.')));
                 this.selectedDate = today.toISOString().split('T')[0];
                 return;
             }

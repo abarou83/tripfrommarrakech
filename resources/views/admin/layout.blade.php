@@ -55,7 +55,7 @@
              class="fixed inset-0 bg-gray-600 bg-opacity-75 z-40 lg:hidden"></div>
 
         <!-- Sidebar Améliorée -->
-        <aside class="bg-white border-r border-gray-200 flex flex-col shadow-sm transition-all duration-300 fixed lg:static inset-y-0 left-0 z-50 lg:z-auto lg:translate-x-0"
+        <aside class="bg-black border-r border-gray-800 flex flex-col shadow-sm transition-all duration-300 fixed lg:static inset-y-0 left-0 z-50 lg:z-auto lg:translate-x-0"
                :class="{
                    'w-20': sidebarCollapsed,
                    'w-72': !sidebarCollapsed,
@@ -63,9 +63,11 @@
                    '-translate-x-full lg:!translate-x-0': !mobileMenuOpen
                }">
             <!-- Logo et Bouton Réduire -->
-            <div class="h-16 md:h-20 flex items-center px-3 md:px-4 border-b border-gray-200" :class="sidebarCollapsed ? 'justify-center' : 'justify-between'">
+            <div class="h-16 md:h-20 flex items-center px-3 md:px-4 border-b border-gray-800" :class="sidebarCollapsed ? 'justify-center' : 'justify-between'">
                 @php
-                    $logoPath = site_setting('logo_path');
+                    // Utiliser le logo footer en priorité, sinon le logo principal
+                    $footerLogoPath = site_setting('footer_logo_path');
+                    $logoPath = $footerLogoPath ?: site_setting('logo_path');
                     $logoSmallPath = site_setting('logo_small_path');
                     $isSvg = $logoPath && strtolower(pathinfo($logoPath, PATHINFO_EXTENSION)) === 'svg';
                     $isSvgSmall = $logoSmallPath && strtolower(pathinfo($logoSmallPath, PATHINFO_EXTENSION)) === 'svg';
@@ -114,7 +116,7 @@
                 @else
                     {{-- Default SVG icon --}}
                     <div @click="sidebarCollapsed = !sidebarCollapsed" 
-                         class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0 transition-all duration-300 cursor-pointer hover:opacity-80" 
+                         class="bg-gray-800 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0 transition-all duration-300 cursor-pointer hover:bg-gray-700" 
                          :class="sidebarCollapsed ? 'w-10 h-10 md:w-12 md:h-12' : 'w-20 h-20 md:w-32 md:h-32'"
                          :title="sidebarCollapsed ? 'Agrandir le menu' : ''">
                         <svg class="text-white transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" :class="sidebarCollapsed ? 'w-6 h-6 md:w-8 md:h-8' : 'w-14 h-14 md:w-20 md:h-20'">
@@ -128,7 +130,7 @@
                     <!-- Close Mobile Button -->
                     <button x-show="!sidebarCollapsed" 
                             @click="mobileMenuOpen = false"
-                            class="lg:hidden flex items-center justify-center p-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition"
+                            class="lg:hidden flex items-center justify-center p-2 text-sm font-medium text-white hover:bg-gray-800 rounded-lg transition"
                             title="Fermer le menu">
                         <i class="fas fa-times text-lg"></i>
                     </button>
@@ -136,7 +138,7 @@
                     <button x-show="!sidebarCollapsed" 
                             x-transition
                             @click="sidebarCollapsed = !sidebarCollapsed" 
-                            class="hidden lg:flex items-center justify-center p-2 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition"
+                            class="hidden lg:flex items-center justify-center p-2 text-sm font-medium text-white hover:bg-gray-800 rounded-lg transition"
                             title="Réduire le menu">
                         <i class="fas fa-chevron-left text-lg"></i>
                     </button>
@@ -146,36 +148,36 @@
             <!-- Navigation -->
             <nav class="flex-1 p-3 md:p-4 space-y-1 overflow-y-auto" @click="if (window.innerWidth < 1024 && $event.target.closest('a')) mobileMenuOpen = false">
                 <div class="mb-4">
-                    <p x-show="!sidebarCollapsed" x-transition class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Menu Principal</p>
+                    <p x-show="!sidebarCollapsed" x-transition class="px-3 text-xs font-semibold text-white uppercase tracking-wider mb-2">Menu Principal</p>
                     
                     <a href="{{ route('admin.dashboard') }}" 
                        :title="sidebarCollapsed ? 'Dashboard' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.dashboard') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.dashboard') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       :class="request()->routeIs('admin.dashboard') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                            <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.dashboard') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1v-3z"/>
                             </svg>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Dashboard</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Dashboard</span>
                     </a>
                 </div>
 
                 <div class="mb-4">
-                    <p x-show="!sidebarCollapsed" x-transition class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Contenu</p>
+                    <p x-show="!sidebarCollapsed" x-transition class="px-3 text-xs font-semibold text-white uppercase tracking-wider mb-2">Contenu</p>
                     
                     <a href="{{ route('admin.languages.index') }}" 
                        :title="sidebarCollapsed ? 'Langues' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.languages.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.languages.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       :class="request()->routeIs('admin.languages.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                            <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.languages.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
                             </svg>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Langues</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Langues</span>
                     </a>
                     
                     <!-- Menu Personnalisation (Déroulant) -->
@@ -184,37 +186,37 @@
                                 :title="sidebarCollapsed ? 'Personnalisation' : ''"
                                 class="w-full group flex items-center text-sm font-medium rounded-lg transition-all"
                                 :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                                :class="request()->routeIs('admin.settings.*') || request()->routeIs('admin.banners.*') || request()->routeIs('admin.feature-blocks.*') || request()->routeIs('admin.menus.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                            <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.banners.*') || request()->routeIs('admin.feature-blocks.*') || request()->routeIs('admin.menus.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                                <i class="fas fa-palette text-lg"></i>
+                                :class="request()->routeIs('admin.settings.*') || request()->routeIs('admin.banners.*') || request()->routeIs('admin.feature-blocks.*') || request()->routeIs('admin.menus.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                            <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.banners.*') || request()->routeIs('admin.feature-blocks.*') || request()->routeIs('admin.menus.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                                <i class="fas fa-palette text-lg text-white"></i>
                             </div>
-                            <span x-show="!sidebarCollapsed" x-transition class="flex-1 text-left">Personnalisation</span>
-                            <i x-show="!sidebarCollapsed" x-transition :class="personalizationOpen ? 'fas fa-chevron-up' : 'fas fa-chevron-down'" class="text-xs ml-2"></i>
+                            <span x-show="!sidebarCollapsed" x-transition class="flex-1 text-left text-white">Personnalisation</span>
+                            <i x-show="!sidebarCollapsed" x-transition :class="personalizationOpen ? 'fas fa-chevron-up' : 'fas fa-chevron-down'" class="text-xs ml-2 text-white"></i>
                         </button>
                         
                         <!-- Sous-menu Personnalisation -->
                         <div x-show="personalizationOpen && !sidebarCollapsed" 
                              x-transition
-                             class="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-4">
+                             class="ml-4 mt-1 space-y-1 border-l-2 border-gray-700 pl-4">
                             <a href="{{ route('admin.settings.index') }}" 
-                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50' }}">
-                                <i class="fas fa-cog w-5 text-center mr-2"></i>
-                                <span>Paramètres</span>
+                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.settings.*') ? 'bg-gray-800 text-white' : 'text-white hover:bg-gray-800' }}">
+                                <i class="fas fa-cog w-5 text-center mr-2 text-white"></i>
+                                <span class="text-white">Paramètres</span>
                             </a>
                             <a href="{{ route('admin.banners.index') }}" 
-                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.banners.*') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50' }}">
-                                <i class="fas fa-images w-5 text-center mr-2"></i>
-                                <span>Bannières</span>
+                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.banners.*') ? 'bg-gray-800 text-white' : 'text-white hover:bg-gray-800' }}">
+                                <i class="fas fa-images w-5 text-center mr-2 text-white"></i>
+                                <span class="text-white">Bannières</span>
                             </a>
                             <a href="{{ route('admin.feature-blocks.index') }}" 
-                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.feature-blocks.*') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50' }}">
-                                <i class="fas fa-th-large w-5 text-center mr-2"></i>
-                                <span>Blocs fonctionnalités</span>
+                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.feature-blocks.*') ? 'bg-gray-800 text-white' : 'text-white hover:bg-gray-800' }}">
+                                <i class="fas fa-th-large w-5 text-center mr-2 text-white"></i>
+                                <span class="text-white">Blocs fonctionnalités</span>
                             </a>
                             <a href="{{ route('admin.menus.index') }}" 
-                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.menus.*') ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50' }}">
-                                <i class="fas fa-bars w-5 text-center mr-2"></i>
-                                <span>Menus</span>
+                               class="flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all {{ request()->routeIs('admin.menus.*') ? 'bg-gray-800 text-white' : 'text-white hover:bg-gray-800' }}">
+                                <i class="fas fa-bars w-5 text-center mr-2 text-white"></i>
+                                <span class="text-white">Menus</span>
                             </a>
                         </div>
                     </div>
@@ -223,111 +225,122 @@
                        :title="sidebarCollapsed ? 'Catégories' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.categories.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.categories.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       :class="request()->routeIs('admin.categories.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.categories.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
                             </svg>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Catégories</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Catégories</span>
                     </a>
                     
                     <a href="{{ route('admin.tours.index') }}" 
                        :title="sidebarCollapsed ? 'Tours' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.tours.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.tours.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       :class="request()->routeIs('admin.tours.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.tours.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
                             </svg>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Tours</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Tours</span>
                     </a>
 
                     <a href="{{ route('admin.faqs.index') }}" 
                        :title="sidebarCollapsed ? 'FAQs' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.faqs.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.faqs.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <i class="fas fa-question-circle"></i>
+                       :class="request()->routeIs('admin.faqs.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.faqs.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <i class="fas fa-question-circle text-white"></i>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>FAQs</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">FAQs</span>
                     </a>
                     
                     <a href="{{ route('admin.pages.index') }}" 
                        :title="sidebarCollapsed ? 'Pages' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.pages.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.pages.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <i class="fas fa-file-alt"></i>
+                       :class="request()->routeIs('admin.pages.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.pages.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <i class="fas fa-file-alt text-white"></i>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Pages</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Pages</span>
                     </a>
                 </div>
 
                 <div class="mb-4">
-                    <p x-show="!sidebarCollapsed" x-transition class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Gestion</p>
+                    <p x-show="!sidebarCollapsed" x-transition class="px-3 text-xs font-semibold text-white uppercase tracking-wider mb-2">Gestion</p>
                     
                     <a href="{{ route('admin.bookings.index') }}" 
                        :title="sidebarCollapsed ? 'Réservations' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.bookings.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.bookings.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       :class="request()->routeIs('admin.bookings.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.bookings.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Réservations</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Réservations</span>
                     </a>
                     
                     <a href="{{ route('admin.reviews.index') }}" 
                        :title="sidebarCollapsed ? 'Avis' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.reviews.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.reviews.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <i class="fas fa-star"></i>
+                       :class="request()->routeIs('admin.reviews.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.reviews.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <i class="fas fa-star text-white"></i>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Avis</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Avis</span>
                     </a>
                     
                     <a href="{{ route('admin.currencies.index') }}" 
                        :title="sidebarCollapsed ? 'Devises' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.currencies.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.currencies.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <i class="fas fa-coins"></i>
+                       :class="request()->routeIs('admin.currencies.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.currencies.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <i class="fas fa-coins text-white"></i>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Devises</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Devises</span>
+                    </a>
+                    
+                    <a href="{{ route('admin.accommodations.index') }}" 
+                       :title="sidebarCollapsed ? 'Hébergements' : ''"
+                       class="group flex items-center text-sm font-medium rounded-lg transition-all"
+                       :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
+                       :class="request()->routeIs('admin.accommodations.*') || request()->routeIs('admin.tour-pricings.accommodations*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.accommodations.*') || request()->routeIs('admin.tour-pricings.accommodations*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <i class="fas fa-hotel text-white"></i>
+                        </div>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Hébergements</span>
                     </a>
                     
                     <a href="{{ route('admin.addons.index') }}" 
                        :title="sidebarCollapsed ? 'Add-ons' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.addons.*') || request()->routeIs('admin.tours.addons*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.addons.*') || request()->routeIs('admin.tours.addons*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <i class="fas fa-plus-circle"></i>
+                       :class="request()->routeIs('admin.addons.*') || request()->routeIs('admin.tours.addons*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.addons.*') || request()->routeIs('admin.tours.addons*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <i class="fas fa-plus-circle text-white"></i>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Add-ons</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Add-ons</span>
                     </a>
                     
                     <a href="{{ route('admin.users.index') }}" 
                        :title="sidebarCollapsed ? 'Utilisateurs' : ''"
                        class="group flex items-center text-sm font-medium rounded-lg transition-all"
                        :class="sidebarCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-2.5'"
-                       :class="request()->routeIs('admin.users.*') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-gray-700 hover:bg-gray-50'">
-                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.users.*') ? 'bg-indigo-100' : 'bg-gray-100 group-hover:bg-gray-200' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       :class="request()->routeIs('admin.users.*') ? 'bg-gray-800 text-white shadow-sm' : 'text-white hover:bg-gray-800'">
+                        <div class="flex items-center justify-center w-9 h-9 rounded-lg flex-shrink-0 {{ request()->routeIs('admin.users.*') ? 'bg-gray-700' : 'bg-gray-800 group-hover:bg-gray-700' }}" :class="sidebarCollapsed ? '' : 'mr-3'">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                             </svg>
                         </div>
-                        <span x-show="!sidebarCollapsed" x-transition>Utilisateurs</span>
+                        <span x-show="!sidebarCollapsed" x-transition class="text-white">Utilisateurs</span>
                     </a>
                 </div>
             </nav>

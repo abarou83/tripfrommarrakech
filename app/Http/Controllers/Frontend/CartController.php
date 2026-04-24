@@ -45,6 +45,20 @@ class CartController extends Controller
                     $item['total_price'] = $priceData['total_price'];
                     $item['price_data'] = $priceData;
                     $totalAmount += $priceData['total_price'];
+                    
+                    // Récupérer le nom de la formule
+                    if (isset($item['pricing_id'])) {
+                        $pricing = \App\Models\TourPricing::find($item['pricing_id']);
+                        $pricingTranslation = $pricing ? $pricing->translate() : null;
+                        $translatedTitle = ($pricingTranslation ? $pricingTranslation->title : null) ?? $pricing->title ?? null;
+                        $item['pricing_title'] = $pricing ? ($translatedTitle ?? ($pricing->pricing_mode === 'group' ? __('Tarif Groupe') : __('Tarif Privé'))) : null;
+                    }
+                    
+                    // Récupérer l'heure de départ
+                    if (isset($item['tour_date_id'])) {
+                        $tourDate = \App\Models\TourDate::find($item['tour_date_id']);
+                        $item['departure_time'] = $tourDate ? $tourDate->start_at->format('H:i') : null;
+                    }
                 } catch (\Exception $e) {
                     // Si le calcul échoue, utiliser le prix sauvegardé
                     $item['total_price'] = $item['total_price'] ?? 0;
@@ -258,6 +272,20 @@ class CartController extends Controller
                     $item['total_price'] = $priceData['total_price'];
                     $item['price_data'] = $priceData;
                     $totalAmount += $priceData['total_price'];
+                    
+                    // Récupérer le nom de la formule
+                    if (isset($item['pricing_id'])) {
+                        $pricing = \App\Models\TourPricing::find($item['pricing_id']);
+                        $pricingTranslation = $pricing ? $pricing->translate() : null;
+                        $translatedTitle = ($pricingTranslation ? $pricingTranslation->title : null) ?? $pricing->title ?? null;
+                        $item['pricing_title'] = $pricing ? ($translatedTitle ?? ($pricing->pricing_mode === 'group' ? __('Tarif Groupe') : __('Tarif Privé'))) : null;
+                    }
+                    
+                    // Récupérer l'heure de départ
+                    if (isset($item['tour_date_id'])) {
+                        $tourDate = \App\Models\TourDate::find($item['tour_date_id']);
+                        $item['departure_time'] = $tourDate ? $tourDate->start_at->format('H:i') : null;
+                    }
                 } catch (\Exception $e) {
                     $item['total_price'] = $item['total_price'] ?? 0;
                     $totalAmount += $item['total_price'];
@@ -333,6 +361,19 @@ class CartController extends Controller
                     'guest_phone' => $validated['guest_phone'],
                 ]);
 
+                // Sauvegarder les addons sélectionnés
+                if (isset($priceData['addons']) && is_array($priceData['addons'])) {
+                    foreach ($priceData['addons'] as $addonData) {
+                        \App\Models\BookingAddon::create([
+                            'booking_id' => $booking->id,
+                            'addon_id' => $addonData['addon_id'],
+                            'quantity' => $addonData['quantity'],
+                            'unit_price' => $addonData['unit_price'],
+                            'total_price' => $addonData['total_price'],
+                        ]);
+                    }
+                }
+
                 // Créer le paiement
                 \App\Models\Payment::create([
                     'booking_id' => $booking->id,
@@ -346,11 +387,23 @@ class CartController extends Controller
 
             \DB::commit();
 
+            // Préparer les données pour la page de confirmation
+            $confirmationData = [
+                'bookings' => $bookingsCreated,
+                'guest_name' => $validated['guest_name'],
+                'guest_email' => $validated['guest_email'],
+                'guest_phone' => $validated['guest_phone'],
+                'total_amount' => array_sum(array_column($bookingsCreated, 'total_price')),
+            ];
+
+            // Stocker les données dans la session pour la page de confirmation
+            Session::put('confirmation_data', $confirmationData);
+
             // Vider le panier
             Session::forget('cart');
 
-            return redirect()->route('home')
-                ->with('success', count($bookingsCreated) . ' réservation(s) créée(s) avec succès ! Un email de confirmation a été envoyé à ' . $validated['guest_email']);
+            // Rediriger vers la page de confirmation
+            return redirect()->route('cart.confirmation');
 
         } catch (\Exception $e) {
             \DB::rollBack();
@@ -361,6 +414,34 @@ class CartController extends Controller
 
             return back()->withErrors(['error' => 'Une erreur est survenue lors de la commande. Veuillez réessayer ou contacter le support.']);
         }
+    }
+
+    /**
+     * Afficher la page de confirmation de commande
+     */
+    public function confirmation()
+    {
+        $confirmationData = Session::get('confirmation_data');
+
+        if (!$confirmationData) {
+            return redirect()->route('cart.index')
+                ->with('error', 'Aucune donnée de confirmation trouvée.');
+        }
+
+        // Charger les tours et autres données nécessaires pour l'affichage
+        $bookings = [];
+        foreach ($confirmationData['bookings'] as $booking) {
+            $booking->load(['tour.images', 'tour.primaryImage', 'tourDate', 'bookingAddons.addon']);
+            $bookings[] = $booking;
+        }
+
+        return view('frontend.cart.confirmation', [
+            'bookings' => $bookings,
+            'guest_name' => $confirmationData['guest_name'],
+            'guest_email' => $confirmationData['guest_email'],
+            'guest_phone' => $confirmationData['guest_phone'],
+            'total_amount' => $confirmationData['total_amount'],
+        ]);
     }
 }
 

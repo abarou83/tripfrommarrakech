@@ -12,19 +12,19 @@
             <!-- Header Section -->
             <div class="mb-8">
                 <!-- Lien de retour vers le tour -->
-                <a href="{{ route('tours.show', $tour->slug) }}" 
+                <a href="{{ route('tours.show', $tour->url_key) }}" 
                    class="inline-flex items-center text-sm font-medium text-gray-600 hover:text-primary transition-colors mb-4">
                     <i class="fas fa-arrow-left mr-2"></i>
-                    <span>Retour au tour</span>
+                    <span>{{ __('Back to tour') }}</span>
                 </a>
                 
                 <!-- Titre de la page -->
                 <div class="mb-6">
                     <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2">
-                        {{ $tour->title }}
+                        {{ translate_model($tour, 'title') }}
                     </h1>
                     <p class="text-sm sm:text-base text-gray-600">
-                        Choisissez votre formule et complétez votre réservation
+                        {{ __('Choose your formula and complete your booking') }}
                     </p>
                 </div>
             </div>
@@ -74,10 +74,10 @@
                  class="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                 <!-- Total -->
                 <div class="flex-1 w-full sm:w-auto text-center sm:text-left">
-                    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">TOTAL</div>
+                    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{{ __('TOTAL') }}</div>
                     <div class="text-2xl sm:text-3xl md:text-4xl font-bold mt-1"
                          style="color: {{ primary_color() }};"
-                         x-text="totalPrice ? formatPrice(totalPrice) : 'Calcul en cours...'">
+                         x-text="totalPrice ? formatPrice(totalPrice) : @js(__('Calculating...'))">
                     </div>
                 </div>
                 
@@ -88,8 +88,8 @@
                             class="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 sm:py-3 border-2 rounded-lg font-semibold text-sm sm:text-base text-gray-700 bg-white hover:bg-gray-50 transition-all shadow-sm hover:shadow-md"
                             style="border-color: {{ primary_color() }};">
                         <i class="fas fa-edit sm:mr-2"></i>
-                        <span class="hidden sm:inline">Modifier</span>
-                        <span class="sm:hidden">Modif.</span>
+                        <span class="hidden sm:inline">{{ __('Modify') }}</span>
+                        <span class="sm:hidden">{{ __('Modify') }}</span>
                     </button>
                     <button type="button"
                             @click="proceedToBooking()"
@@ -97,8 +97,8 @@
                             class="flex-1 sm:flex-none px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
                             style="background-color: {{ primary_color() }}; color: white;">
                         <i class="fas fa-check-circle sm:mr-2"></i>
-                        <span class="hidden sm:inline">Réserver maintenant</span>
-                        <span class="sm:hidden">Réserver</span>
+                        <span class="hidden sm:inline">{{ __('Book now') }}</span>
+                        <span class="sm:hidden">{{ __('Book') }}</span>
                     </button>
                 </div>
             </div>
@@ -113,14 +113,14 @@
                 <!-- Date Field -->
                 <div class="flex-1 sm:flex-none sm:w-64 lg:w-80 relative flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3" x-data="{ showDateDropdown: false }" @click.away="showDateDropdown = false">
                     <label class="text-sm font-semibold text-gray-700 flex-shrink-0 whitespace-nowrap">
-                        <i class="fas fa-calendar-alt mr-2" style="color: {{ primary_color() }};"></i>Date
+                        <i class="fas fa-calendar-alt mr-2" style="color: {{ primary_color() }};"></i>{{ __('Date') }}
                     </label>
                     <button type="button" 
                             @click="showDateDropdown = !showDateDropdown; if(showDateDropdown) initCalendar();"
                             class="flex-1 flex items-center justify-between p-3 border-2 rounded-lg hover:border-primary transition-all bg-white text-left text-sm font-medium"
                             style="border-color: {{ primary_color() }};">
                         <div class="flex-1 min-w-0">
-                            <div class="text-gray-900 truncate" x-text="selectedDate ? formatDate(selectedDate) : 'Sélectionner'"></div>
+                            <div class="text-gray-900 truncate" x-text="selectedDate ? formatDate(selectedDate) : @js(__('Select'))"></div>
                         </div>
                         <i class="fas fa-calendar-alt ml-2 flex-shrink-0" style="color: {{ primary_color() }};"></i>
                     </button>
@@ -157,25 +157,25 @@
 
                         <!-- Day Names -->
                         <div class="grid grid-cols-7 gap-1 mb-2">
-                            <template x-for="day in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="day">
+                            <template x-for="day in [@js(__('Mon')), @js(__('Tue')), @js(__('Wed')), @js(__('Thu')), @js(__('Fri')), @js(__('Sat')), @js(__('Sun'))]" :key="day">
                                 <div class="text-center text-xs font-semibold text-gray-600 py-1" x-text="day"></div>
                             </template>
                         </div>
 
                         <!-- Calendar Days -->
                         <div class="grid grid-cols-7 gap-1">
-                            <template x-for="day in calendarDays" :key="day.date">
+                            <template x-for="(day, index) in calendarDays" :key="day.key || `${day.date}-${index}`">
                                 <button type="button"
-                                        @click="if(!day.disabled && !day.isOtherMonth) { selectDate(day.date); showDateDropdown = false; updateBookingStep2Data(); }"
-                                        :disabled="day.disabled || day.isOtherMonth"
+                                        @click="handleDateClick(day)"
+                                        :disabled="day.disabled"
                                         class="aspect-square p-1.5 rounded-lg text-xs font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                                         :class="{
-                                            'bg-gray-100 text-gray-400 cursor-not-allowed': day.isOtherMonth,
-                                            'bg-gray-200 text-gray-500 cursor-not-allowed': day.disabled && !day.isOtherMonth,
+                                            'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 active:bg-gray-300': day.isOtherMonth && !day.disabled && !day.isSelected,
+                                            'bg-gray-200 text-gray-500 cursor-not-allowed': day.disabled,
                                             'hover:bg-gray-100 text-gray-600 cursor-pointer': !day.isSelected && !day.disabled && !day.isOtherMonth,
                                             'bg-white text-gray-900 border-2': day.isToday && !day.isSelected && !day.disabled && !day.isOtherMonth
                                         }"
-                                        :style="day.isSelected ? 'background-color: {{ primary_color() }}; color: white;' : ''">
+                                        :style="day.isSelected ? 'background-color: {{ primary_color() }}; color: white;' : (day.isOtherMonth && !day.disabled ? 'cursor: pointer !important;' : '')">
                                     <span x-text="day.day"></span>
                                 </button>
                             </template>
@@ -186,7 +186,7 @@
                 <!-- Participants Field -->
                 <div class="flex-1 sm:flex-none sm:w-64 lg:w-80 relative flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3" @click.away="showParticipantsDropdown = false">
                     <label class="text-sm font-semibold text-gray-700 flex-shrink-0 whitespace-nowrap">
-                        <i class="fas fa-users mr-2" style="color: {{ primary_color() }};"></i>Participants
+                        <i class="fas fa-users mr-2" style="color: {{ primary_color() }};"></i>{{ __('Participants') }}
                     </label>
                     <button type="button" 
                             @click="showParticipantsDropdown = !showParticipantsDropdown"
@@ -215,8 +215,8 @@
                         <!-- Adults -->
                         <div class="flex items-center justify-between py-3 border-b border-gray-200">
                             <div class="flex-1">
-                                <div class="font-semibold text-gray-900 text-sm">Adultes</div>
-                                <div class="text-xs text-gray-500">13 ans et plus</div>
+                                <div class="font-semibold text-gray-900 text-sm">{{ __('Adults') }}</div>
+                                <div class="text-xs text-gray-500">{{ __('13 years and older') }}</div>
                             </div>
                             <div class="flex items-center space-x-3">
                                 <button type="button" 
@@ -239,8 +239,8 @@
                         <!-- Children -->
                         <div class="flex items-center justify-between py-3 border-b border-gray-200">
                             <div class="flex-1">
-                                <div class="font-semibold text-gray-900 text-sm">Enfants</div>
-                                <div class="text-xs text-gray-500">2 à 12 ans</div>
+                                <div class="font-semibold text-gray-900 text-sm">{{ __('Children') }}</div>
+                                <div class="text-xs text-gray-500">{{ __('2 to 12 years') }}</div>
                             </div>
                             <div class="flex items-center space-x-3">
                                 <button type="button" 
@@ -263,8 +263,8 @@
                         <!-- Infants -->
                         <div class="flex items-center justify-between py-3">
                             <div class="flex-1">
-                                <div class="font-semibold text-gray-900 text-sm">Bébés</div>
-                                <div class="text-xs text-gray-500">Moins de 2 ans</div>
+                                <div class="font-semibold text-gray-900 text-sm">{{ __('Babies') }}</div>
+                                <div class="text-xs text-gray-500">{{ __('Under 2 years') }}</div>
                             </div>
                             <div class="flex items-center space-x-3">
                                 <button type="button" 
@@ -292,7 +292,7 @@
                             @click="showEditMode = false"
                             class="flex-1 sm:flex-none px-5 sm:px-6 py-2.5 sm:py-3 border-2 rounded-lg font-semibold text-sm sm:text-base text-gray-700 bg-white hover:bg-gray-50 transition-all shadow-sm hover:shadow-md"
                             style="border-color: {{ primary_color() }};">
-                        Annuler
+                        {{ __('Cancel') }}
                     </button>
                     <button type="button" 
                             @click="updateBooking()"
@@ -300,7 +300,7 @@
                             class="flex-1 sm:flex-none px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-bold text-sm sm:text-base shadow-lg hover:shadow-xl transition-all disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
                             style="background-color: {{ primary_color() }}; color: white;">
                         <i class="fas fa-check sm:mr-2"></i>
-                        Valider
+                        {{ __('Confirm') }}
                     </button>
                 </div>
             </div>
@@ -393,7 +393,11 @@
                     const isDisabled = dateTime < todayTime || dateStr < todayStr;
                     const isOtherMonth = date.getMonth() !== this.currentMonth;
 
+                    // Créer une clé unique en combinant la date avec l'index pour éviter les doublons
+                    const uniqueKey = `${this.currentYear}-${this.currentMonth}-${i}-${dateStr}`;
+
                     days.push({
+                        key: uniqueKey,
                         date: dateStr,
                         day: date.getDate(),
                         isToday,
@@ -444,8 +448,31 @@
             },
 
             getCurrentMonthYear() {
-                const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+                const months = [@js(__('January')), @js(__('February')), @js(__('March')), @js(__('April')), @js(__('May')), @js(__('June')), @js(__('July')), @js(__('August')), @js(__('September')), @js(__('October')), @js(__('November')), @js(__('December'))];
                 return months[this.currentMonth] + ' ' + this.currentYear;
+            },
+
+            handleDateClick(day) {
+                // Empêcher le clic si le jour est désactivé
+                if (day.disabled) {
+                    return false;
+                }
+                
+                // Si c'est un jour du mois suivant/précédent, changer le mois affiché d'abord
+                if (day.isOtherMonth) {
+                    const selectedDateObj = new Date(day.date + 'T00:00:00');
+                    this.currentMonth = selectedDateObj.getMonth();
+                    this.currentYear = selectedDateObj.getFullYear();
+                }
+                
+                // Sélectionner la date
+                this.selectedDate = day.date;
+                
+                // Fermer le dropdown et mettre à jour
+                this.showDateDropdown = false;
+                this.updateBookingStep2Data();
+                
+                return true;
             },
 
             selectDate(date) {
@@ -471,16 +498,16 @@
 
             formatDate(dateStr) {
                 if (!dateStr) return '';
-                const date = new Date(dateStr);
-                const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
-                return date.getDate() + ' ' + months[date.getMonth()] + ' ' + date.getFullYear();
+                const date = new Date(dateStr + 'T00:00:00');
+                const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+                return date.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             },
 
             getDateDayName(dateStr) {
                 if (!dateStr) return '';
-                const date = new Date(dateStr);
-                const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-                return days[date.getDay()];
+                const date = new Date(dateStr + 'T00:00:00');
+                const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+                return date.toLocaleDateString(locale, { weekday: 'long' });
             },
 
             get totalParticipants() {
@@ -516,28 +543,34 @@
 
             getParticipantsSummary() {
                 const total = this.totalParticipants;
-                if (total === 1) {
-                    return '1 participant';
-                }
-                return `${total} participants`;
+                const participantLabel = total === 1 ? @js(__('participant')) : @js(__('participants'));
+                return `${total} ${participantLabel}`;
             },
 
             getParticipantsDetail() {
                 const parts = [];
+                const adultLabel = @js(__('adult'));
+                const adultsLabel = @js(__('adults'));
+                const childLabel = @js(__('child'));
+                const childrenLabel = @js(__('children'));
+                const babyLabel = @js(__('baby'));
+                const babiesLabel = @js(__('babies'));
+                const noParticipantLabel = @js(__('No participant'));
+                
                 if (this.adults > 0) {
-                    parts.push(`${this.adults} ${this.adults === 1 ? 'adulte' : 'adultes'}`);
+                    parts.push(`${this.adults} ${this.adults === 1 ? adultLabel : adultsLabel}`);
                 }
                 if (this.children > 0) {
-                    parts.push(`${this.children} ${this.children === 1 ? 'enfant' : 'enfants'}`);
+                    parts.push(`${this.children} ${this.children === 1 ? childLabel : childrenLabel}`);
                 }
                 if (this.infants > 0) {
-                    parts.push(`${this.infants} ${this.infants === 1 ? 'bébé' : 'bébés'}`);
+                    parts.push(`${this.infants} ${this.infants === 1 ? babyLabel : babiesLabel}`);
                 }
-                return parts.length > 0 ? parts.join(', ') : 'Aucun participant';
+                return parts.length > 0 ? parts.join(', ') : noParticipantLabel;
             },
 
             formatPrice(price) {
-                if (!price || price === null) return 'À consulter';
+                if (!price || price === null) return @js(__('On request'));
                 @php
                     $currentCurrency = \App\Helpers\CurrencyHelper::current();
                     $currencySymbol = $currentCurrency?->symbol ?? '€';
@@ -547,7 +580,7 @@
 
             updateBooking() {
                 if (!this.selectedDate || this.totalParticipants < 1) {
-                    alert('Veuillez sélectionner une date et au moins un participant.');
+                    alert(@js(__('Please select a date and at least one participant.')));
                     return;
                 }
 
@@ -557,7 +590,7 @@
                 selectedDate.setHours(0, 0, 0, 0);
                 
                 if (selectedDate.getTime() < today.getTime()) {
-                    alert('Vous ne pouvez pas sélectionner une date passée. Veuillez choisir une date à partir d\'aujourd\'hui.');
+                    alert(@js(__('You cannot select a past date. Please choose a date from today.')));
                     this.selectedDate = today.toISOString().split('T')[0];
                     return;
                 }
@@ -601,12 +634,12 @@
                     const bookingData = window.bookingDataCache || null;
                     
                     if (!bookingData || !bookingData.selectedTime) {
-                        alert('Veuillez d\'abord sélectionner une formule et une heure de départ.');
+                        alert(@js(__('Please first select a formula and a departure time.')));
                         return;
                     }
 
                     if (!bookingData.selectedPricingId) {
-                        alert('Veuillez d\'abord sélectionner une formule.');
+                        alert(@js(__('Please first select a formula.')));
                         return;
                     }
 
@@ -616,7 +649,34 @@
                     const totalPrice = bookingStep2Data?.totalPrice || 0;
 
                     if (!totalPrice) {
-                        alert('Erreur lors du calcul du prix. Veuillez réessayer.');
+                        alert(@js(__('Error calculating price. Please try again.')));
+                        return;
+                    }
+
+                    // Récupérer le token CSRF dynamiquement - toujours récupérer au moment de la requête
+                    function getCsrfToken() {
+                        const metaTag = document.querySelector('meta[name="csrf-token"]');
+                        if (metaTag && metaTag.content) {
+                            return metaTag.content;
+                        }
+                        // Fallback: essayer de récupérer depuis window.getCsrfToken si disponible
+                        if (window.getCsrfToken && typeof window.getCsrfToken === 'function') {
+                            const token = window.getCsrfToken();
+                            if (token) return token;
+                        }
+                        // Dernier recours: chercher dans tous les formulaires de la page
+                        const formToken = document.querySelector('input[name="_token"]');
+                        if (formToken && formToken.value) {
+                            return formToken.value;
+                        }
+                        return '';
+                    }
+                    
+                    const csrfToken = getCsrfToken();
+                    
+                    if (!csrfToken) {
+                        alert(@js(__('Error: Missing security token. Please refresh the page.')));
+                        console.error('CSRF token is empty');
                         return;
                     }
 
@@ -631,7 +691,7 @@
                         infants: bookingData.pricingMode === 'group' ? bookingData.infants : 0,
                         selected_addons: bookingData.selectedAddons || {},
                         total_price: totalPrice,
-                        _token: '{{ csrf_token() }}'
+                        _token: csrfToken
                     };
 
                     try {
@@ -640,11 +700,40 @@
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Accept': 'application/json'
+                                'X-CSRF-TOKEN': csrfToken,
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
                             },
                             body: JSON.stringify(cartData)
                         });
+
+                        // Vérifier si c'est une erreur CSRF (419)
+                        if (response.status === 419) {
+                            // Mettre à jour le token depuis le meta tag et réessayer
+                            const newToken = document.querySelector('meta[name="csrf-token"]')?.content;
+                            if (newToken && newToken !== csrfToken) {
+                                // Token mis à jour, réessayer avec le nouveau token
+                                cartData._token = newToken;
+                                const retryResponse = await fetch(`/cart/add/${this.tourId}`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': newToken,
+                                        'Accept': 'application/json',
+                                        'X-Requested-With': 'XMLHttpRequest'
+                                    },
+                                    body: JSON.stringify(cartData)
+                                });
+                                const retryResult = await retryResponse.json();
+                                if (retryResponse.ok && retryResult.success) {
+                                    window.location.href = '/cart?added=1';
+                                    return;
+                                }
+                            }
+                            alert(@js(__('Session expired. Please refresh the page and try again.')));
+                            console.error('CSRF token mismatch (419)');
+                            return;
+                        }
 
                         const result = await response.json();
 
@@ -652,11 +741,15 @@
                             // Rediriger vers le panier
                             window.location.href = '/cart?added=1';
                         } else {
-                            throw new Error(result.message || 'Erreur lors de l\'ajout au panier');
+                            throw new Error(result.message || @js(__('Error adding to cart')));
                         }
                     } catch (error) {
                         console.error('Error adding to cart:', error);
-                        alert('Erreur lors de l\'ajout au panier. Veuillez réessayer.');
+                        if (error.message.includes('CSRF') || error.message.includes('token')) {
+                            alert(@js(__('Security error. Please refresh the page and try again.')));
+                        } else {
+                            alert(@js(__('Error adding to cart. Please try again.')));
+                        }
                     }
                 }, 100);
             }

@@ -1,24 +1,52 @@
 @php
     // Valeurs par défaut si la base de données n'est pas accessible
     try {
+        $backgroundColor = site_setting('background_color', '#fdfbf7');
         $primary = primary_color();
         $secondary = secondary_color();
         $accent = site_setting('accent_color', '#15F5BA');
         $light = site_setting('light_color', '#F0F3FF');
+        $borderColor = site_setting('border_color', '#e5e7eb');
     } catch (\Exception $e) {
+        $backgroundColor = '#fdfbf7';
         $primary = '#211951';
         $secondary = '#836FFF';
         $accent = '#15F5BA';
         $light = '#F0F3FF';
+        $borderColor = '#e5e7eb';
     }
 @endphp
 
 <style>
 :root {
+    --color-background: {{ $backgroundColor }};
     --color-primary: {{ $primary }};
     --color-secondary: {{ $secondary }};
     --color-accent: {{ $accent }};
     --color-light: {{ $light }};
+    --color-border: {{ $borderColor }};
+}
+
+/* Couleur de fond du site */
+body,
+html {
+    background-color: var(--color-background) !important;
+}
+
+.bg-background { background-color: var(--color-background) !important; }
+
+/* Remplacer les fonds gris par la couleur personnalisée */
+.bg-gray-50,
+.bg-gray-100,
+.bg-slate-50,
+.bg-slate-100,
+.bg-zinc-50,
+.bg-zinc-100,
+.bg-neutral-50,
+.bg-neutral-100,
+.bg-stone-50,
+.bg-stone-100 {
+    background-color: var(--color-background) !important;
 }
 
 /* Override Tailwind primary colors */
@@ -131,7 +159,7 @@
 /* Section Title Improvements */
 .section-title {
     font-size: 2.5rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.025em;
     color: #111827;
@@ -139,7 +167,7 @@
 
 @media (min-width: 640px) {
     .section-title {
-        font-size: 3rem;
+        font-size: 2.5rem;
     }
 }
 
@@ -189,14 +217,14 @@
 
 /* Improved Spacing Utilities */
 .section-padding {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
 }
 
 @media (min-width: 768px) {
     .section-padding {
-        padding-top: 2.5rem;
-        padding-bottom: 2.5rem;
+        padding-top: 1.5rem;
+        padding-bottom: 1.5rem;
     }
 }
 
@@ -230,5 +258,91 @@
 .on-dark [class^="fa-"],
 .on-dark [class*=" fa-"] {
     color: white !important;
+}
+
+/* ========================== */
+/* Global Border Color Styles */
+/* ========================== */
+
+/* Classe utilitaire pour la couleur de bordure personnalisée */
+.border-custom { border-color: var(--color-border) !important; }
+
+/* Appliquer la couleur de bordure aux éléments courants avec bordures */
+.border,
+[class*="border-gray-"],
+[class*="border-slate-"],
+[class*="border-zinc-"],
+[class*="border-neutral-"],
+[class*="border-stone-"] {
+    border-color: var(--color-border) !important;
+}
+
+/* Bordures spécifiques aux composants */
+.card-hover,
+.rounded-lg[class*="border"],
+.rounded-xl[class*="border"],
+.rounded-2xl[class*="border"],
+input[class*="border"],
+select[class*="border"],
+textarea[class*="border"],
+.divide-gray-200 > *,
+.divide-gray-300 > * {
+    border-color: var(--color-border) !important;
+}
+
+/* Bordures de division */
+[class*="divide-gray-"] > * + * {
+    border-color: var(--color-border) !important;
+}
+
+/* Hover: garder la couleur primary pour hover */
+.hover\:border-primary:hover,
+.group:hover .group-hover\:border-primary {
+    border-color: var(--color-primary) !important;
+}
+
+/* Card hover - bordure devient primary au survol */
+.card-hover:hover {
+    border-color: var(--color-primary) !important;
+}
+
+/* ========================== */
+/* Icons with Border Color    */
+/* ========================== */
+
+/* Appliquer la couleur de bordure aux icônes */
+.icon-border,
+.fa-border {
+    color: var(--color-border) !important;
+}
+
+/* Icônes dans les conteneurs gris/neutres */
+.text-gray-400 i,
+.text-gray-500 i,
+.text-gray-600 i,
+.text-slate-400 i,
+.text-slate-500 i,
+.text-slate-600 i,
+i.text-gray-400,
+i.text-gray-500,
+i.text-gray-600,
+i.text-slate-400,
+i.text-slate-500,
+i.text-slate-600,
+.fa.text-gray-400,
+.fa.text-gray-500,
+.fa.text-gray-600,
+[class*="fa-"].text-gray-400,
+[class*="fa-"].text-gray-500,
+[class*="fa-"].text-gray-600 {
+    color: var(--color-border) !important;
+}
+
+/* Classe utilitaire pour forcer la couleur de bordure sur les icônes */
+.icon-custom-color,
+.icon-custom-color i,
+.icon-custom-color .fa,
+.icon-custom-color [class*="fa-"] {
+    color: var(--color-border) !important;
 }
 </style>

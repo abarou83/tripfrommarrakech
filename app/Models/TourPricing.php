@@ -61,6 +61,56 @@ class TourPricing extends Model
     }
 
     /**
+     * Get accommodations for this pricing
+     */
+    public function accommodations()
+    {
+        return $this->belongsToMany(Accommodation::class, 'pricing_accommodations')
+            ->withPivot('is_optional', 'nights', 'display_order')
+            ->withTimestamps()
+            ->orderBy('pricing_accommodations.display_order');
+    }
+
+    /**
+     * Get pricing accommodation pivot relationships
+     */
+    public function pricingAccommodations()
+    {
+        return $this->hasMany(PricingAccommodation::class);
+    }
+
+    /**
+     * Get translations for this pricing
+     */
+    public function translations()
+    {
+        return $this->hasMany(TourPricingTranslation::class);
+    }
+
+    /**
+     * Get the translation for a specific locale
+     */
+    public function translate($locale = null)
+    {
+        $locale = $locale ?: app()->getLocale();
+
+        if ($this->relationLoaded('translations')) {
+            return $this->translations->where('locale', $locale)->first();
+        }
+
+        return $this->translations()->where('locale', $locale)->first();
+    }
+
+    /**
+     * Get the translated title
+     */
+    public function getTranslatedTitleAttribute()
+    {
+        $translation = $this->translate();
+        return $translation ? $translation->title : $this->title;
+    }
+
+    /**
      * Get adult price for group pricing
      */
     public function getAdultPrice()

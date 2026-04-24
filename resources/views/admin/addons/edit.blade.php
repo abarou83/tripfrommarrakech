@@ -22,9 +22,53 @@
     @csrf
     @method('PUT')
 
+    @php
+        $availableLocales = \App\Models\Language::active()->pluck('code')->toArray();
+        $locales = \App\Helpers\LanguageHelper::getAvailableLocales();
+    @endphp
+
     <div class="mb-6">
         <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Name *</label>
         <input type="text" name="name" id="name" value="{{ old('name', $addon->name) }}" class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+    </div>
+
+    <!-- Translations Section -->
+    <div class="mb-6 bg-gray-50 rounded-lg border border-gray-200 overflow-hidden" x-data="{ activeTab: '{{ $availableLocales[0] ?? 'fr' }}' }">
+        <div class="px-4 pt-3 pb-0">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2"><i class="fas fa-language mr-1"></i> Nom par langue</h3>
+            <div class="flex space-x-1 border-b border-gray-200">
+                @foreach($availableLocales as $locale)
+                    @php $localeInfo = $locales[$locale] ?? ['name' => $locale, 'flag' => '🌍', 'native' => $locale]; @endphp
+                    <button type="button"
+                        @click="activeTab = '{{ $locale }}'"
+                        :class="activeTab === '{{ $locale }}' ? 'border-indigo-500 text-indigo-600 bg-white' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="inline-flex items-center px-3 py-2 border-b-2 text-sm font-medium transition-colors">
+                        <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-1" style="font-size: 1rem;"></span>
+                        <span>{{ strtoupper($locale) }}</span>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+        <div class="p-4">
+            @foreach($availableLocales as $locale)
+                @php
+                    $localeInfo = $locales[$locale] ?? ['name' => $locale, 'flag' => '🌍', 'native' => $locale];
+                    $translation = $addon->translations->where('locale', $locale)->first();
+                @endphp
+                <div x-show="activeTab === '{{ $locale }}'" x-transition>
+                    <input type="hidden" name="translations[{{ $loop->index }}][locale]" value="{{ $locale }}">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Nom ({{ $localeInfo['native'] }}) <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           name="translations[{{ $loop->index }}][name]"
+                           value="{{ old("translations.{$loop->index}.name", $translation->name ?? $addon->name) }}"
+                           class="w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                           required
+                           placeholder="Nom de l'addon en {{ $localeInfo['native'] }}">
+                </div>
+            @endforeach
+        </div>
     </div>
 
     <div class="mb-6">

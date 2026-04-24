@@ -57,6 +57,26 @@ class PricingController extends Controller
                 $infants = 0;
             }
 
+            // Prepare accommodation data if provided (support multiple rooms)
+            $accommodationData = null;
+            if ($request->has('accommodation_rooms') && is_array($request->accommodation_rooms) && count($request->accommodation_rooms) > 0) {
+                $accommodationData = [
+                    'rooms' => $request->accommodation_rooms,
+                    'nights' => $request->nights ?? 1,
+                ];
+            } elseif ($request->has('accommodation_id') && $request->has('accommodation_room_id')) {
+                // Legacy support: single room
+                $accommodationData = [
+                    'rooms' => [[
+                        'accommodation_id' => $request->accommodation_id,
+                        'accommodation_room_id' => $request->accommodation_room_id,
+                        'room_type' => $request->room_type,
+                        'quantity' => 1,
+                    ]],
+                    'nights' => $request->nights ?? 1,
+                ];
+            }
+
             $result = $this->pricingService->calculatePrice(
                 $tour,
                 $request->pricing_mode,
@@ -65,7 +85,8 @@ class PricingController extends Controller
                 $children,
                 $infants,
                 $selectedAddons,
-                $request->pricing_id
+                $request->pricing_id,
+                $accommodationData
             );
 
             return response()->json([
@@ -98,9 +119,10 @@ class PricingController extends Controller
         return response()->json([
             'success' => true,
             'data' => $addons->map(function ($addon) {
+                $translation = $addon->translate();
                 return [
                     'id' => $addon->id,
-                    'name' => $addon->name,
+                    'name' => $translation ? $translation->name : $addon->name,
                     'pricing_type' => $addon->pricing_type,
                     'base_price' => $addon->base_price,
                     'is_required' => $addon->pivot->is_required ?? false,

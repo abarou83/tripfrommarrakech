@@ -9,12 +9,58 @@ use App\Models\Image;
 use App\Models\TourDate;
 use App\Models\TourTranslation;
 use App\Models\Language;
+use App\Models\Addon;
+use App\Services\TourJsonImportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 
 class TourController extends Controller
 {
+    public function importExample(TourJsonImportService $importService)
+    {
+        $filePath = base_path('database/data/example-tour-pack.multilingual.json');
+
+        if (!is_file($filePath)) {
+            return back()->withErrors([
+                'import' => 'Fichier exemple introuvable: database/data/example-tour-pack.multilingual.json',
+            ]);
+        }
+
+        try {
+            $jsonContent = file_get_contents($filePath);
+            $payload = json_decode($jsonContent, true, 512, JSON_THROW_ON_ERROR);
+            $result = $importService->import($payload);
+
+            return back()->with('success', "Import exemple terminé. {$result['tours']} tour(s), {$result['categories']} catégorie(s), {$result['addons']} add-on(s), {$result['accommodations']} hébergement(s).");
+        } catch (\Throwable $e) {
+            \Log::error('Tour import example error: ' . $e->getMessage());
+            return back()->withErrors([
+                'import' => "Erreur lors de l'import exemple: {$e->getMessage()}",
+            ]);
+        }
+    }
+
+    public function importJson(Request $request, TourJsonImportService $importService)
+    {
+        $validated = $request->validate([
+            'json_file' => 'required|file|mimes:json,txt|max:4096',
+        ]);
+
+        try {
+            $jsonContent = file_get_contents($validated['json_file']->getRealPath());
+            $payload = json_decode($jsonContent, true, 512, JSON_THROW_ON_ERROR);
+            $result = $importService->import($payload);
+
+            return back()->with('success', "Import JSON terminé. {$result['tours']} tour(s), {$result['categories']} catégorie(s), {$result['addons']} add-on(s), {$result['accommodations']} hébergement(s).");
+        } catch (\Throwable $e) {
+            \Log::error('Tour import json error: ' . $e->getMessage());
+            return back()->withErrors([
+                'import' => "Erreur lors de l'import JSON: {$e->getMessage()}",
+            ]);
+        }
+    }
+
     public function index()
     {
         $tours = Tour::with(['categories', 'category', 'images'])->latest()->paginate(15);
@@ -137,7 +183,20 @@ class TourController extends Controller
         $availableLocales = Language::active()->pluck('code')->toArray();
         $translations = $tour->translations->keyBy('locale');
         $selectedCategoryIds = $tour->categories->pluck('id')->toArray();
-        return view('admin.tours.edit', compact('tour', 'categories', 'availableLocales', 'translations', 'selectedCategoryIds'));
+
+        // Données pour les onglets (dates, tarifs, add-ons, promotions)
+        $tourDates = $tour->tourDates()->latest()->paginate(20, ['*'], 'dates_page');
+        $allPricings = $tour->pricings()->with(['groupPrices', 'privatePrices'])->orderBy('pricing_mode')->orderBy('season')->orderBy('id')->get();
+        $groupPricings = $allPricings->where('pricing_mode', 'group');
+        $privatePricings = $allPricings->where('pricing_mode', 'private');
+        $tour->load('tourAddons.addon');
+        $allAddons = Addon::active()->orderBy('name')->get();
+        $promotions = $tour->promotions()->latest()->get();
+
+        return view('admin.tours.edit', compact(
+            'tour', 'categories', 'availableLocales', 'translations', 'selectedCategoryIds',
+            'tourDates', 'groupPricings', 'privatePricings', 'allAddons', 'promotions'
+        ));
     }
 
     public function update(Request $request, string $id)
@@ -238,7 +297,7 @@ class TourController extends Controller
                 $message .= " {$count} image(s) ajoutée(s).";
             }
 
-            return redirect()->route('admin.tours.index')
+            return redirect()->route('admin.tours.edit', $tour)
                 ->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();

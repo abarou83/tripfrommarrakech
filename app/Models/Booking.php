@@ -71,6 +71,14 @@ class Booking extends Model
     }
 
     /**
+     * Get accommodations for this booking
+     */
+    public function accommodations()
+    {
+        return $this->hasMany(BookingAccommodation::class);
+    }
+
+    /**
      * Get total price (use total_price if available, fallback to total_amount)
      */
     public function getTotalPriceAttribute($value)

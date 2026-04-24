@@ -70,7 +70,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($categories as $category)
-                <a href="{{ route('tours.index', ['category' => $category->slug]) }}" 
+                <a href="{{ route('category.show', $category->url_key) }}" 
                    class="group bg-white rounded-xl p-6 hover:shadow-xl transition border border-gray-200 hover:border-primary">
                     <div class="flex flex-col items-center text-center">
                         @if($category->images->where('is_primary', true)->first())
@@ -177,7 +177,7 @@
                         </div>
 
                         {{-- Bouton --}}
-                        <a href="{{ route('tours.show', $tour) }}" 
+                        <a href="{{ route('tours.show', $tour->url_key) }}" 
                            class="block w-full text-center px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-opacity-90 transition">
                             Voir détails
                         </a>

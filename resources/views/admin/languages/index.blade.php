@@ -51,7 +51,7 @@
                             <span class="text-sm font-bold text-gray-900">{{ $language->order }}</span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="text-3xl">{{ $language->flag }}</span>
+                            <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($language->code) }} fis" style="font-size: 1.875rem;"></span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="px-3 py-1 text-xs font-bold bg-indigo-100 text-indigo-800 rounded-full uppercase">

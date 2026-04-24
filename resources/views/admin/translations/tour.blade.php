@@ -32,7 +32,7 @@
 
                     <div class="border-2 border-gray-200 rounded-lg p-6 hover:border-indigo-300 transition">
                         <div class="flex items-center mb-4">
-                            <span class="text-3xl mr-3">{{ $localeInfo['flag'] }}</span>
+                            <span class="text-3xl mr-3"><span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis" style="font-size: 1.875rem;"></span></span>
                             <h3 class="text-xl font-bold text-gray-900">{{ $localeInfo['native'] }}</h3>
                             <span class="ml-auto text-sm text-gray-500">{{ strtoupper($locale) }}</span>
                         </div>

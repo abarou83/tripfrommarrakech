@@ -187,6 +187,7 @@ class Tour extends Model
     {
         return $this->pricings()
             ->active()
+            ->with('translations')
             ->orderBy('pricing_mode')
             ->orderBy('season')
             ->get();
@@ -210,6 +211,18 @@ class Tour extends Model
     {
         $translation = $this->translate($locale);
         return $translation ? $translation->$attribute : $this->$attribute;
+    }
+
+    /**
+     * Get the URL key for this tour (slug or id based on url_rewrite setting)
+     */
+    public function getUrlKeyAttribute()
+    {
+        $urlRewrite = site_setting('url_rewrite', '1');
+        if ($urlRewrite && $urlRewrite !== '0') {
+            return $this->slug ?: $this->id;
+        }
+        return $this->id;
     }
 
     protected static function boot()

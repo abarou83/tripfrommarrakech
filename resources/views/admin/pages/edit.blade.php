@@ -72,7 +72,7 @@
                                         @click="activeTab = '{{ $locale }}'"
                                         :class="activeTab === '{{ $locale }}' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                         class="inline-flex items-center px-4 py-2 border-b-2 font-semibold text-sm transition-colors duration-200">
-                                        <span class="text-xl mr-2">{{ $localeInfo['flag'] }}</span>
+                                        <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-2" style="font-size: 1.25rem;"></span>
                                         <span>{{ $localeInfo['native'] }}</span>
                                         <span class="ml-2 text-xs opacity-75">({{ strtoupper($locale) }})</span>
                                     </button>
@@ -92,7 +92,7 @@
                             
                             <div x-show="activeTab === '{{ $locale }}'" x-transition class="space-y-6">
                                 <div class="flex items-center mb-4">
-                                    <span class="text-2xl mr-2">{{ $localeInfo['flag'] }}</span>
+                                    <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-2" style="font-size: 1.5rem;"></span>
                                     <h4 class="font-bold text-gray-900">Contenu pour {{ $localeInfo['native'] }}</h4>
                                     <span class="ml-auto text-xs text-gray-500">{{ strtoupper($locale) }}</span>
                                 </div>

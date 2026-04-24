@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTourPricingRequest;
 use App\Http\Requests\Admin\UpdateTourPricingRequest;
+use App\Models\Accommodation;
 use App\Models\Tour;
 use App\Models\TourPricing;
 use App\Models\TourGroupPrice;
@@ -41,7 +42,8 @@ class TourPricingController extends Controller
     {
         $tour->load('tourAddons.addon');
         $allAddons = \App\Models\Addon::active()->orderBy('name')->get();
-        return view('admin.tour-pricings.create', compact('tour', 'allAddons'));
+        $allAccommodations = Accommodation::where('is_active', true)->orderBy('name')->get();
+        return view('admin.tour-pricings.create', compact('tour', 'allAddons', 'allAccommodations'));
     }
 
     /**
@@ -127,12 +129,44 @@ class TourPricingController extends Controller
                 $pricing->addons()->sync($syncData);
             }
 
+            // Attach accommodations to pricing if provided
+            $accommodationSyncData = [];
+            
+            // Handle accommodations
+            if ($request->has('accommodations') && is_array($request->accommodations)) {
+                foreach ($request->accommodations as $accommodationData) {
+                    if (isset($accommodationData['accommodation_id']) && $accommodationData['accommodation_id']) {
+                        $accommodationSyncData[$accommodationData['accommodation_id']] = [
+                            'is_optional' => isset($accommodationData['is_optional']) && $accommodationData['is_optional'],
+                            'nights' => isset($accommodationData['nights']) && $accommodationData['nights'] ? (int)$accommodationData['nights'] : 1,
+                            'display_order' => isset($accommodationData['display_order']) ? (int)$accommodationData['display_order'] : 0,
+                        ];
+                    }
+                }
+            }
+            
+            if (!empty($accommodationSyncData)) {
+                $pricing->accommodations()->sync($accommodationSyncData);
+            }
+
+            // Save translations
+            if ($request->has('translations') && is_array($request->translations)) {
+                foreach ($request->translations as $translationData) {
+                    if (!empty($translationData['locale']) && !empty($translationData['title'])) {
+                        $pricing->translations()->updateOrCreate(
+                            ['locale' => $translationData['locale']],
+                            ['title' => $translationData['title']]
+                        );
+                    }
+                }
+            }
+
             // Clear pricing cache for this tour
             $this->clearPricingCache($tour);
 
             DB::commit();
 
-            return redirect()->route('admin.tour-pricings.index', $tour)
+            return redirect()->to(route('admin.tours.edit', $tour) . '?tab=tarifs')
                 ->with('success', 'Pricing created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -148,8 +182,18 @@ class TourPricingController extends Controller
      */
     public function edit(Tour $tour, TourPricing $pricing)
     {
-        // Load pricing with all related data including addons
-        $pricing->load(['groupPrices', 'privatePrices', 'addons']);
+        // Load pricing with all related data including addons, accommodations, and translations
+        $pricing->load([
+            'groupPrices', 
+            'privatePrices', 
+            'addons',
+            'translations',
+            'accommodations' => function($query) {
+                $query->with(['activeRooms' => function($q) {
+                    $q->where('is_active', true)->orderBy('room_type');
+                }])->orderBy('pricing_accommodations.display_order');
+            }
+        ]);
         
         // Load all active addons for selection in the form
         $allAddons = \App\Models\Addon::active()->orderBy('name')->get();
@@ -237,12 +281,24 @@ class TourPricingController extends Controller
             // Sync addons (replaces existing attachments)
             $pricing->addons()->sync($syncData);
 
+            // Save translations
+            if ($request->has('translations') && is_array($request->translations)) {
+                foreach ($request->translations as $translationData) {
+                    if (!empty($translationData['locale']) && !empty($translationData['title'])) {
+                        $pricing->translations()->updateOrCreate(
+                            ['locale' => $translationData['locale']],
+                            ['title' => $translationData['title']]
+                        );
+                    }
+                }
+            }
+
             // Clear pricing cache for this tour
             $this->clearPricingCache($tour);
 
             DB::commit();
 
-            return redirect()->route('admin.tour-pricings.index', $tour)
+            return redirect()->to(route('admin.tours.edit', $tour) . '?tab=tarifs')
                 ->with('success', 'Pricing updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -266,7 +322,7 @@ class TourPricingController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.tour-pricings.index', $tour)
+            return redirect()->to(route('admin.tours.edit', $tour) . '?tab=tarifs')
                 ->with('success', 'Pricing deleted successfully.');
         } catch (\Exception $e) {
             DB::rollBack();

@@ -140,7 +140,7 @@
                                     @click="activeTab = '{{ $locale }}'"
                                     :class="activeTab === '{{ $locale }}' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                     class="inline-flex items-center px-4 py-2 border-b-2 font-semibold text-sm transition-colors duration-200">
-                                    <span class="text-xl mr-2">{{ $localeInfo['flag'] }}</span>
+                                    <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-2" style="font-size: 1.25rem;"></span>
                                     <span>{{ $localeInfo['native'] }}</span>
                                     <span class="ml-2 text-xs opacity-75">({{ strtoupper($locale) }})</span>
                                 </button>
@@ -159,7 +159,7 @@
                         
                         <div x-show="activeTab === '{{ $locale }}'" x-transition class="space-y-6">
                             <div class="flex items-center mb-4">
-                                <span class="text-2xl mr-2">{{ $localeInfo['flag'] }}</span>
+                                <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-2" style="font-size: 1.5rem;"></span>
                                 <h4 class="font-bold text-gray-900">Contenu pour {{ $localeInfo['native'] }}</h4>
                                 <span class="ml-auto text-xs text-gray-500">{{ strtoupper($locale) }}</span>
                             </div>
@@ -184,9 +184,10 @@
                                 <label class="block text-sm font-bold text-gray-700 mb-2">
                                     Description <span class="text-red-500">*</span>
                                 </label>
-                                <textarea name="translations[{{ $translationIndex }}][description]" 
+                                <textarea id="tour-description-create-{{ $locale }}"
+                                          name="translations[{{ $translationIndex }}][description]" 
                                           rows="5" 
-                                          class="w-full border-gray-300 rounded-lg px-4 py-3" 
+                                          class="w-full border-gray-300 rounded-lg px-4 py-3 js-tour-description-editor" 
                                           required>{{ old("translations.{$translationIndex}.description") }}</textarea>
                                 @error("translations.{$translationIndex}.description")
                                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -406,6 +407,30 @@
             }
         });
     </script>
+
+    @push('scripts')
+        <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const editors = [];
+
+                document.querySelectorAll('.js-tour-description-editor').forEach((textarea) => {
+                    ClassicEditor.create(textarea).then((editor) => {
+                        editors.push(editor);
+                    }).catch((error) => {
+                        console.error('CKEditor init error:', error);
+                    });
+                });
+
+                const form = document.querySelector('form[action*="admin/tours"]');
+                if (form) {
+                    form.addEventListener('submit', function () {
+                        editors.forEach((editor) => editor.updateSourceElement());
+                    });
+                }
+            });
+        </script>
+    @endpush
 @endsection
 
 

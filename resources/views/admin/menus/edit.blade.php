@@ -177,7 +177,7 @@
                                                     @click="activeItemTab{{ $index }} = '{{ $locale }}'"
                                                     :class="activeItemTab{{ $index }} === '{{ $locale }}' ? 'bg-primary text-white' : 'bg-white text-gray-600 hover:bg-gray-100'"
                                                     class="px-3 py-1.5 rounded-md text-xs font-semibold transition-colors border border-gray-200">
-                                                    <span class="mr-1">{{ $localeInfo['flag'] }}</span>
+                                                    <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-1" style="font-size: 1rem;"></span>
                                                     <span>{{ strtoupper($locale) }}</span>
                                                 </button>
                                             @endforeach
@@ -366,13 +366,24 @@
             html += '<label class="block text-xs font-semibold text-gray-600 mb-2">Label Multilingue <span class="text-red-500">*</span></label>';
             html += '<div class="flex space-x-1">';
             
+            // Helper function to convert language code to country code
+            function getCountryCode(langCode) {
+                const mapping = {
+                    'fr': 'fr', 'en': 'gb', 'es': 'es', 'de': 'de', 'it': 'it',
+                    'pt': 'pt', 'nl': 'nl', 'ar': 'sa', 'be': 'be', 'pl': 'pl',
+                    'ru': 'ru', 'zh': 'cn', 'ja': 'jp', 'ko': 'kr', 'tr': 'tr',
+                    'hi': 'in', 'th': 'th', 'vi': 'vn'
+                };
+                return mapping[langCode.toLowerCase()] || langCode.toLowerCase();
+            }
+            
             availableLocales.forEach((locale) => {
                 const localeInfo = (locales && locales[locale]) ? locales[locale] : {flag: '🌍', native: locale};
-                const flag = localeInfo.flag || '🌍';
+                const countryCode = getCountryCode(locale);
                 html += '<button type="button" @click="activeItemTab' + index + ' = \'' + locale + '\'" ';
                 html += ':class="activeItemTab' + index + ' === \'' + locale + '\' ? \'bg-primary text-white\' : \'bg-white text-gray-600 hover:bg-gray-100\'" ';
                 html += 'class="px-3 py-1.5 rounded-md text-xs font-semibold transition-colors border border-gray-200">';
-                html += '<span class="mr-1">' + flag + '</span>';
+                html += '<span class="fi fi-' + countryCode + ' fis mr-1" style="font-size: 1rem;"></span>';
                 html += '<span>' + locale.toUpperCase() + '</span></button>';
             });
             

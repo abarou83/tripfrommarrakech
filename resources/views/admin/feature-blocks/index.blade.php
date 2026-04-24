@@ -39,7 +39,7 @@
                         @click="activeSectionTab = '{{ $locale }}'"
                         :class="activeSectionTab === '{{ $locale }}' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                         class="inline-flex items-center px-4 py-2 border-b-2 font-semibold text-sm transition-colors duration-200">
-                        <span class="text-xl mr-2">{{ $localeInfo['flag'] }}</span>
+                        <span class="text-xl mr-2"><span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis" style="font-size: 1.25rem;"></span></span>
                         <span>{{ $localeInfo['native'] }}</span>
                         <span class="ml-2 text-xs opacity-75">({{ strtoupper($locale) }})</span>
                     </button>
@@ -61,7 +61,7 @@
             
             <div x-show="activeSectionTab === '{{ $locale }}'" x-transition class="space-y-4">
                 <div class="flex items-center mb-4">
-                    <span class="text-2xl mr-2">{{ $localeInfo['flag'] }}</span>
+                    <span class="text-2xl mr-2"><span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis" style="font-size: 1.25rem;"></span></span>
                     <h4 class="font-bold text-gray-900">Paramètres pour {{ $localeInfo['native'] }}</h4>
                     <span class="ml-auto text-xs text-gray-500">{{ strtoupper($locale) }}</span>
                 </div>
@@ -151,7 +151,7 @@
                     @click="activeTab = '{{ $locale }}'"
                     :class="activeTab === '{{ $locale }}' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                     class="inline-flex items-center px-4 py-3 border-b-2 font-semibold text-sm transition-colors duration-200">
-                    <span class="text-xl mr-2">{{ $localeInfo['flag'] }}</span>
+                    <span class="text-xl mr-2"><span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis" style="font-size: 1.25rem;"></span></span>
                     <span>{{ $localeInfo['native'] }}</span>
                     <span class="ml-2 text-xs opacity-75">({{ strtoupper($locale) }})</span>
                 </button>
@@ -167,7 +167,7 @@
         <div x-show="activeTab === '{{ $locale }}'" x-transition class="p-6">
             <div class="mb-4 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
-                    <span class="text-2xl">{{ $localeInfo['flag'] }}</span>
+                    <span class="text-2xl"><span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis" style="font-size: 1.25rem;"></span></span>
                     <h3 class="text-lg font-semibold text-gray-900">Blocs de fonctionnalités - {{ $localeInfo['native'] }}</h3>
                 </div>
             </div>

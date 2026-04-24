@@ -24,7 +24,7 @@
          style="display: none;">
         <div class="py-1">
             @foreach($currencies as $c)
-                <a href="{{ url()->current() }}?currency={{ $c->code }}"
+                <a href="{{ request()->fullUrlWithQuery(['currency' => $c->code]) }}"
                    class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 {{ $currentCode === $c->code ? 'bg-gray-50 font-semibold' : '' }}">
                     <span>{{ $c->code }}</span>
                     @if($currentCode === $c->code)

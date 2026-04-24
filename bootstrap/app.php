@@ -18,10 +18,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.admin' => \App\Http\Middleware\AuthenticateAdmin::class,
         ]);
         
-        // Ajouter les middlewares globaux / de groupe
-        $middleware->append(\App\Http\Middleware\SetLocale::class);
+        // Ajouter les middlewares de groupe web (avec session)
+        $middleware->appendToGroup('web', \App\Http\Middleware\SetLocale::class);
         // Assure que la session est démarrée avant SetCurrency
         $middleware->appendToGroup('web', \App\Http\Middleware\SetCurrency::class);
+        // Mode maintenance - vérifier si le site est en maintenance
+        $middleware->appendToGroup('web', \App\Http\Middleware\CheckMaintenanceMode::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

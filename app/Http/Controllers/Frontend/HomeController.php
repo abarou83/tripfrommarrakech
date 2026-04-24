@@ -8,6 +8,7 @@ use App\Models\Tour;
 use App\Models\FeatureBlock;
 use App\Models\FeatureBlocksSectionTranslation;
 use App\Models\FeatureBlocksSectionSetting;
+use App\Services\GooglePlaceReviewsService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -48,13 +49,33 @@ class HomeController extends Controller
         
         // Generate popular keywords/tags from tours
         $popularKeywords = $this->getPopularKeywords();
-        
-        return view('frontend.home', compact('tours', 'categories', 'popularCities', 'featureBlocks', 'sectionTitle', 'sectionDescription', 'sectionSettings', 'popularKeywords'));
+
+        $googlePlaceData = null;
+        $placeId = site_setting('reviews_home_place_id', '');
+        if (is_string($placeId) && trim($placeId) !== '') {
+            $googlePlaceData = app(GooglePlaceReviewsService::class)->fetch($placeId, $currentLocale);
+        }
+
+        return view('frontend.home', compact(
+            'tours',
+            'categories',
+            'popularCities',
+            'featureBlocks',
+            'sectionTitle',
+            'sectionDescription',
+            'sectionSettings',
+            'popularKeywords',
+            'googlePlaceData'
+        ));
     }
 
-    public function category($slug)
+    public function category($slugOrId)
     {
-        $category = Category::where('slug', $slug)->firstOrFail();
+        if (is_numeric($slugOrId)) {
+            $category = Category::findOrFail($slugOrId);
+        } else {
+            $category = Category::where('slug', $slugOrId)->firstOrFail();
+        }
         
         $tours = Tour::where('category_id', $category->id)
             ->where('status', 'published')
@@ -87,7 +108,7 @@ class HomeController extends Controller
                     'name' => $item->location,
                     'type' => 'location',
                     'count' => $item->count,
-                    'url' => route('tours.index', ['location' => $item->location])
+                    'url' => route('tours.location', urlencode($item->location))
                 ];
             });
         
@@ -106,7 +127,7 @@ class HomeController extends Controller
                     'name' => translate_model($category, 'name'),
                     'type' => 'category',
                     'count' => $category->tours_count,
-                    'url' => route('tours.index', ['category' => $category->slug])
+                    'url' => route('category.show', $category->url_key)
                 ];
             });
         
@@ -134,7 +155,7 @@ class HomeController extends Controller
                     'name' => $keyword,
                     'type' => 'keyword',
                     'count' => $count,
-                    'url' => route('tours.index', ['location' => $keyword])
+                    'url' => route('tours.location', urlencode($keyword))
                 ];
             })
             ->values();

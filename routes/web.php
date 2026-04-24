@@ -26,6 +26,11 @@ use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
+// Maintenance Preview (accessible aux admins connectés)
+Route::get('/maintenance-preview', function () {
+    return view('maintenance');
+})->name('maintenance.preview')->middleware('auth.admin');
+
 // Frontend Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -34,6 +39,7 @@ Route::get('/categories/{slug}', [HomeController::class, 'category'])->name('cat
 
 // Tour pages
 Route::get('/tours', [TourController::class, 'index'])->name('tours.index');
+Route::get('/tours/location/{location}', [TourController::class, 'byLocation'])->name('tours.location');
 Route::get('/tours/{slug}', [TourController::class, 'show'])->name('tours.show');
 Route::get('/tours/{tour}/select-formula', [TourController::class, 'selectFormula'])->name('tours.select-formula');
 Route::get('/tours/{tour}/booking', [TourController::class, 'booking'])->name('tours.booking');
@@ -52,12 +58,17 @@ Route::prefix('cart')->name('cart.')->group(function () {
     Route::get('/count', [\App\Http\Controllers\Frontend\CartController::class, 'count'])->name('count');
     Route::get('/checkout', [\App\Http\Controllers\Frontend\CartController::class, 'checkout'])->name('checkout');
     Route::post('/checkout/process', [\App\Http\Controllers\Frontend\CartController::class, 'processCheckout'])->name('checkout.process');
+    Route::get('/confirmation', [\App\Http\Controllers\Frontend\CartController::class, 'confirmation'])->name('confirmation');
 });
 
 // Client Login/Register
 Route::post('/client/login', [\App\Http\Controllers\Auth\ClientLoginController::class, 'store'])->name('client.login');
 Route::post('/client/register', [\App\Http\Controllers\Auth\ClientRegisterController::class, 'store'])->name('client.register');
 Route::post('/client/logout', [\App\Http\Controllers\Auth\ClientLoginController::class, 'destroy'])->name('client.logout');
+
+// Google OAuth (à implémenter avec Laravel Socialite)
+Route::get('/client/google/redirect', [\App\Http\Controllers\Auth\ClientGoogleController::class, 'redirect'])->name('client.google.redirect');
+Route::get('/client/google/callback', [\App\Http\Controllers\Auth\ClientGoogleController::class, 'callback'])->name('client.google.callback');
 
 // Pages statiques
 Route::get('/page/{slug}', [FrontendPageController::class, 'show'])->name('pages.show');
@@ -101,6 +112,8 @@ Route::middleware(['auth.admin', 'admin'])->prefix('admin')->name('admin.')->gro
     
     // Tours
     Route::resource('tours', AdminTourController::class);
+    Route::post('/tours/import-example', [AdminTourController::class, 'importExample'])->name('tours.import-example');
+    Route::post('/tours/import-json', [AdminTourController::class, 'importJson'])->name('tours.import-json');
     Route::delete('/tours/images/{image}', [AdminTourController::class, 'deleteImage'])->name('tours.images.delete');
     Route::post('/tours/images/{image}/set-primary', [AdminTourController::class, 'setPrimaryImage'])->name('tours.images.set-primary');
     
@@ -134,6 +147,13 @@ Route::middleware(['auth.admin', 'admin'])->prefix('admin')->name('admin.')->gro
     Route::put('/tours/{tour}/promotions/{promotion}', [TourPromotionController::class, 'update'])->name('tour-promotions.update');
     Route::delete('/tours/{tour}/promotions/{promotion}', [TourPromotionController::class, 'destroy'])->name('tour-promotions.destroy');
     
+    // Accommodations
+    Route::resource('accommodations', \App\Http\Controllers\Admin\AccommodationController::class);
+    Route::get('/tour-pricings/{tourPricing}/accommodations', [\App\Http\Controllers\Admin\AccommodationController::class, 'managePricingAccommodations'])->name('tour-pricings.accommodations');
+    Route::post('/tour-pricings/{tourPricing}/accommodations/attach', [\App\Http\Controllers\Admin\AccommodationController::class, 'attachToPricing'])->name('tour-pricings.accommodations.attach');
+    Route::delete('/tour-pricings/{tourPricing}/accommodations/{accommodation}', [\App\Http\Controllers\Admin\AccommodationController::class, 'detachFromPricing'])->name('tour-pricings.accommodations.detach');
+    Route::put('/tour-pricings/{tourPricing}/accommodations/{accommodation}', [\App\Http\Controllers\Admin\AccommodationController::class, 'updatePricingAccommodation'])->name('tour-pricings.accommodations.update');
+    
     // Bookings
     Route::resource('bookings', AdminBookingController::class);
     Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])->name('bookings.updateStatus');
@@ -145,6 +165,18 @@ Route::middleware(['auth.admin', 'admin'])->prefix('admin')->name('admin.')->gro
     // Translations (only for categories, tours translations are now in edit/create forms)
     Route::get('/categories/{category}/translations', [TranslationController::class, 'editCategory'])->name('categories.translations');
     Route::post('/categories/{category}/translations', [TranslationController::class, 'updateCategory'])->name('categories.translations.update');
+    
+    // Addon Translations
+    Route::get('/addons/{addon}/translations', [TranslationController::class, 'editAddon'])->name('addons.translations');
+    Route::post('/addons/{addon}/translations', [TranslationController::class, 'updateAddon'])->name('addons.translations.update');
+    
+    // Accommodation Translations
+    Route::get('/accommodations/{accommodation}/translations', [TranslationController::class, 'editAccommodation'])->name('accommodations.translations');
+    Route::post('/accommodations/{accommodation}/translations', [TranslationController::class, 'updateAccommodation'])->name('accommodations.translations.update');
+    
+    // Tour Pricing Translations
+    Route::get('/tour-pricings/{pricing}/translations', [TranslationController::class, 'editTourPricing'])->name('tour-pricings.translations');
+    Route::post('/tour-pricings/{pricing}/translations', [TranslationController::class, 'updateTourPricing'])->name('tour-pricings.translations.update');
     
     // Languages Management
     Route::resource('languages', LanguageController::class);

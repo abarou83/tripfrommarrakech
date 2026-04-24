@@ -199,7 +199,8 @@
             return 'Free';
         }
 
-        const formattedPrice = new Intl.NumberFormat('fr-FR', {
+        const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+        const formattedPrice = new Intl.NumberFormat(locale, {
             style: 'currency',
             currency: 'EUR',
             minimumFractionDigits: 2

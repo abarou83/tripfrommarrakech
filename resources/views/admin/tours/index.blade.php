@@ -3,19 +3,49 @@
 @section('title', 'Tours')
 
 @section('content')
-    <div class="mb-6 flex justify-between items-center bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+    <div class="mb-6 flex flex-col gap-4 lg:flex-row lg:justify-between lg:items-center bg-white p-6 rounded-lg shadow-sm border border-gray-200">
         <div>
             <h2 class="text-lg font-semibold text-gray-900 mb-1">Liste des tours</h2>
             <p class="text-sm text-gray-500">Gérez tous vos tours touristiques</p>
         </div>
-        <a href="{{ route('admin.tours.create') }}" 
-           class="inline-flex items-center px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-bold shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Nouveau Tour
-        </a>
+        <div class="flex flex-col lg:items-end gap-3">
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('admin.tours.create') }}"
+                   class="inline-flex items-center px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-bold shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Nouveau Tour
+                </a>
+                <form method="POST" action="{{ route('admin.tours.import-example') }}">
+                    @csrf
+                    <button type="submit"
+                            class="inline-flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold shadow transition-all">
+                        Importer le JSON exemple
+                    </button>
+                </form>
+            </div>
+
+            <form method="POST" action="{{ route('admin.tours.import-json') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                @csrf
+                <input type="file"
+                       name="json_file"
+                       accept=".json,application/json,text/plain"
+                       class="text-sm border border-gray-300 rounded-lg px-3 py-2 bg-white"
+                       required>
+                <button type="submit"
+                        class="inline-flex items-center px-4 py-2.5 bg-gray-900 text-white rounded-lg hover:bg-black font-semibold">
+                    Importer un fichier JSON
+                </button>
+            </form>
+        </div>
     </div>
+
+    @if($errors->has('import'))
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ $errors->first('import') }}
+        </div>
+    @endif
 
     <!-- Table -->
     <div class="bg-white rounded-lg shadow overflow-visible">
@@ -114,36 +144,11 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-right">
-                            <x-admin.action-menu>
-                                <a href="{{ route('admin.tour-dates.index', $tour) }}" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
-                                    <i class="fas fa-calendar text-blue-500"></i>
-                                    Gérer les dates
-                                </a>
-                                <a href="{{ route('admin.tour-pricings.index', $tour) }}" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
-                                    <i class="fas fa-money-bill text-green-500"></i>
-                                    Gérer les tarifs
-                                </a>
-                                <a href="{{ route('admin.tours.addons', $tour) }}" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
-                                    <i class="fas fa-plus-circle text-purple-500"></i>
-                                    Gérer les add-ons
-                                </a>
-                                <a href="{{ route('admin.tour-promotions.index', $tour) }}" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
-                                    <i class="fas fa-tag text-orange-500"></i>
-                                    Gérer les promotions
-                                </a>
-                                <a href="{{ route('admin.tours.edit', $tour) }}" class="flex items-center gap-2 px-4 py-2 hover:bg-gray-50">
-                                    <i class="fas fa-edit text-indigo-500"></i>
-                                    Modifier
-                                </a>
-                                <form method="POST" action="{{ route('admin.tours.destroy', $tour) }}" onsubmit="return confirm('Supprimer ce tour ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="flex w-full items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50">
-                                        <i class="fas fa-trash"></i>
-                                        Supprimer
-                                    </button>
-                                </form>
-                            </x-admin.action-menu>
+                            <a href="{{ route('admin.tours.edit', $tour) }}"
+                               class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition"
+                               title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
                         </td>
                     </tr>
                 @empty

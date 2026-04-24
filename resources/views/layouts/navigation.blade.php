@@ -1,9 +1,7 @@
 <nav x-data="{ 
         open: false, 
-        userMenuOpen: false, 
-        loginModalOpen: false
+        userMenuOpen: false
     }" 
-     x-init="@if($errors->any() && old('email')) loginModalOpen = true @endif"
      class="fixed top-0 left-0 w-full z-50 bg-white shadow-md">
     @php
         // Récupérer le menu actif (premier menu actif par position)
@@ -36,11 +34,11 @@
 
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex items-center justify-between h-20">
             <!-- Left Section: Logo (Desktop) / Menu (Mobile) -->
             <div class="flex items-center flex-shrink-0">
                 <!-- Logo Desktop (visible on desktop, hidden on mobile/tablet) -->
-                <a href="{{ route('home') }}" class="hidden nav:flex nav:items-center">
+                <a href="{{ route('home') }}" class="hidden nav:flex nav:items-center py-2">
                     <x-application-logo class="block h-14 md:h-16 w-auto" />
                 </a>
 
@@ -59,7 +57,7 @@
             <div class="flex items-center justify-center flex-1">
                 <!-- Logo Mobile (centered, hidden on desktop) -->
                 <div class="nav:hidden">
-                    <a href="{{ route('home') }}" class="flex items-center">
+                    <a href="{{ route('home') }}" class="flex items-center py-2">
                         <x-application-logo class="block h-12 w-auto" />
                     </a>
                 </div>
@@ -81,7 +79,7 @@
                     @else
                         {{-- Fallback: Afficher les catégories si aucun menu n'est configuré --}}
                         @foreach($navCategories as $category)
-                            <a href="{{ route('tours.index', ['category' => $category->slug]) }}"
+                            <a href="{{ route('category.show', $category->url_key) }}"
                                class="px-5 py-2.5 rounded-full text-base font-semibold text-secondary hover:text-secondary/80 hover:bg-gray-50 transition duration-150 ease-in-out">
                                 {{ translate_model($category, 'name') }}
                             </a>
@@ -105,7 +103,7 @@
                 <div class="nav:hidden">
                     @if($isAdmin)
                         <!-- Admin connecté : ouvre la modal de connexion client -->
-                        <button @click="loginModalOpen = true; document.getElementById('loginModal').style.display = 'flex';" 
+                        <button @click="$store.loginModal.openModal()" 
                                 type="button" 
                                 class="inline-flex items-center justify-center p-2 rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none transition ease-in-out duration-150">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -121,7 +119,7 @@
                         </button>
                     @else
                         <!-- Non connecté : ouvre la modal de connexion -->
-                        <button @click="loginModalOpen = true; document.getElementById('loginModal').style.display = 'flex';" class="inline-flex items-center justify-center p-2 rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none transition ease-in-out duration-150">
+                        <button @click="$store.loginModal.openModal()" class="inline-flex items-center justify-center p-2 rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none transition ease-in-out duration-150">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                             </svg>
@@ -133,7 +131,7 @@
                 <div class="hidden nav:block nav:ml-2">
                     @if($isAdmin)
                         <!-- Admin connecté : ouvre la modal de connexion client -->
-                        <button @click="loginModalOpen = true; document.getElementById('loginModal').style.display = 'flex';" 
+                        <button @click="$store.loginModal.openModal()" 
                                 type="button" 
                                 class="inline-flex items-center justify-center p-2 rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary transition ease-in-out duration-150">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -165,7 +163,7 @@
                                     <a href="{{ route('dashboard') }}" 
                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition">
                                         <i class="fas fa-calendar-check mr-2 text-gray-400"></i>
-                                        {{ __('Mes réservations') }}
+                                        {{ __('My Bookings') }}
                                     </a>
                                     <a href="{{ route('profile.edit') }}" 
                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition">
@@ -188,7 +186,7 @@
                         </div>
                     @else
                         <!-- Non connecté : ouvre la modal de connexion -->
-                        <button @click="loginModalOpen = true; document.getElementById('loginModal').style.display = 'flex';" 
+                        <button @click="$store.loginModal.openModal()" 
                                 type="button" 
                                 class="inline-flex items-center justify-center p-2 rounded-full text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary transition ease-in-out duration-150">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -221,7 +219,7 @@
             @else
                 {{-- Fallback: Afficher les catégories si aucun menu n'est configuré --}}
                 @foreach($navCategories as $category)
-                    <a href="{{ route('tours.index', ['category' => $category->slug]) }}"
+                    <a href="{{ route('category.show', $category->url_key) }}"
                        class="block px-3 py-2 text-base font-medium text-secondary hover:text-secondary/80 hover:bg-gray-50 rounded-md transition duration-150 ease-in-out"
                        @click="open = false">
                         {{ translate_model($category, 'name') }}
@@ -244,7 +242,7 @@
                     <a href="{{ route('dashboard') }}" 
                        class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition duration-150 ease-in-out"
                        @click="open = false">
-                        {{ __('Mes réservations') }}
+                        {{ __('My Bookings') }}
                     </a>
                     <a href="{{ route('profile.edit') }}" 
                        class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition duration-150 ease-in-out"
@@ -288,7 +286,7 @@
              @click.stop>
             <!-- Header with Close Button -->
             <div class="flex items-center justify-between p-4 border-b border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-900">Menu</h2>
+                <h2 class="text-lg font-semibold text-gray-900">{{ __('Menu') }}</h2>
                 <button @click="userMenuOpen = false" class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -302,7 +300,7 @@
                     <!-- Admin connecté : pas de menu utilisateur -->
                     <div class="text-center py-4 text-gray-500 text-sm">
                         <i class="fas fa-user-shield text-2xl mb-2"></i>
-                        <p>Mode administrateur</p>
+                        <p>{{ __('Admin Mode') }}</p>
                     </div>
                 @elseif($isAuthenticated && $isClient && $currentUser)
                     <!-- User Info -->
@@ -318,7 +316,7 @@
                            class="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition"
                            @click="userMenuOpen = false">
                             <i class="fas fa-calendar-check w-5 mr-3 text-gray-400"></i>
-                            {{ __('Mes réservations') }}
+                            {{ __('My Bookings') }}
                         </a>
                         <a href="{{ route('profile.edit') }}" 
                            class="flex items-center px-4 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition"
@@ -341,11 +339,11 @@
                 @else
                     <!-- Login/Sign Up Button - Ouvre la modal -->
                     <div class="pb-4 border-b border-gray-200">
-                        <button @click="userMenuOpen = false; loginModalOpen = true; document.getElementById('loginModal').style.display = 'flex';" 
+                        <button @click="userMenuOpen = false; $store.loginModal.openModal()" 
                                 type="button"
                                 class="block w-full text-center px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-opacity-90 transition shadow-lg">
                             <i class="fas fa-sign-in-alt mr-2"></i>
-                            Connexion / Inscription
+                            {{ __('Login / Register') }}
                         </button>
                     </div>
                 @endif
@@ -354,7 +352,7 @@
                 <!-- Currency Selector -->
                 <div class="pt-2 border-t border-gray-200">
                     <div class="px-4 py-3">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Devise</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Currency') }}</label>
                         @php
                             $currencies = \App\Models\Currency::where('is_active', true)
                                 ->orderByDesc('is_default')->orderBy('code')->get();
@@ -362,7 +360,7 @@
                             $currentCurrencyCode = $currentCurrency?->code;
                         @endphp
                         <select 
-                            onchange="window.location.href = '{{ url()->current() }}?currency=' + this.value"
+                            onchange="const u = new URL(window.location.href); u.searchParams.set('currency', this.value); window.location.href = u.toString()"
                             class="w-full px-3 py-2 text-sm border-0 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary">
                             @foreach($currencies as $currency)
                                 <option value="{{ $currency->code }}" {{ $currentCurrencyCode === $currency->code ? 'selected' : '' }}>
@@ -376,43 +374,11 @@
                 <!-- Language Selector -->
                 <div class="pt-2 border-t border-gray-200">
                     <div class="px-4 py-3">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Langue</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Language') }}</label>
                         @php
                             $currentLocale = app()->getLocale();
                             $languages = \App\Models\Language::active()->orderBy('is_default', 'desc')->orderBy('name')->get();
                             
-                            // Helper function to get flag SVG circle (only if not already declared)
-                            if (!function_exists('getFlagCircleSvgNav')) {
-                                function getFlagCircleSvgNav($code) {
-                                    $uniqueId = uniqid('flag-nav-');
-                                    $clipId = 'clip-' . $uniqueId;
-                                    
-                                    switch($code) {
-                                        case 'fr':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="10.67" height="32" fill="#002654"/><rect x="10.67" y="0" width="10.67" height="32" fill="#FFFFFF"/><rect x="21.33" y="0" width="10.67" height="32" fill="#ED2939"/></g></svg>';
-                                        case 'en':
-                                        case 'gb':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16" /></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect width="32" height="32" fill="#012169" /><path d="M0,0 L40,40" stroke="#FFFFFF" stroke-width="4" stroke-linecap="square" /><path d="M32,0 L0,32" stroke="#FFFFFF" stroke-width="4" stroke-linecap="square" /><path d="M0,0 L30,30" stroke="#C8102E" stroke-width="2" stroke-linecap="square" /><path d="M32,0 L0,32" stroke="#C8102E" stroke-width="2" stroke-linecap="square" /><rect x="0" y="13" width="32" height="8" fill="#FFFFFF" /><rect x="12" y="0" width="8" height="32" fill="#FFFFFF" /><rect x="0" y="14" width="32" height="6" fill="#C8102E" /><rect x="13" y="0" width="6" height="32" fill="#C8102E" /></g></svg>';
-                                        case 'es':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="32" height="10.67" fill="#AA151B"/><rect x="0" y="10.67" width="32" height="10.67" fill="#F1BF00"/><rect x="0" y="21.33" width="32" height="10.67" fill="#AA151B"/></g></svg>';
-                                        case 'de':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="32" height="10.67" fill="#000000"/><rect x="0" y="10.67" width="32" height="10.67" fill="#DD0000"/><rect x="0" y="21.33" width="32" height="10.67" fill="#FFCE00"/></g></svg>';
-                                        case 'it':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="10.67" height="32" fill="#009246"/><rect x="10.67" y="0" width="10.67" height="32" fill="#FFFFFF"/><rect x="21.33" y="0" width="10.67" height="32" fill="#CE2B37"/></g></svg>';
-                                        case 'pt':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="13.33" height="32" fill="#006600"/><rect x="13.33" y="0" width="18.67" height="32" fill="#FF0000"/><circle cx="12" cy="16" r="5.5" fill="#FFFF00"/><circle cx="12" cy="16" r="4" fill="#006600"/></g></svg>';
-                                        case 'nl':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="32" height="10.67" fill="#AE1C28"/><rect x="0" y="10.67" width="32" height="10.67" fill="#FFFFFF"/><rect x="0" y="21.33" width="32" height="10.67" fill="#21468B"/></g></svg>';
-                                        case 'ar':
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="32" height="8" fill="#000000"/><rect x="0" y="8" width="32" height="8" fill="#FFFFFF"/><rect x="0" y="16" width="32" height="8" fill="#CE1126"/><rect x="0" y="24" width="32" height="8" fill="#007A3D"/></g></svg>';
-                                        default:
-                                            $initial = strtoupper(substr($code, 0, 1));
-                                            $colors = ['#0055A4', '#EF4135', '#009246', '#AA151B', '#012169', '#8B0000', '#006400'];
-                                            $color = $colors[ord($initial) % count($colors)];
-                                            return '<svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="' . $clipId . '"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#' . $clipId . ')"><rect x="0" y="0" width="32" height="32" fill="' . $color . '"/><text x="16" y="22" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">' . htmlspecialchars($initial) . '</text></g></svg>';
-                                    }
-                                }
-                            }
                             
                             $currentLanguage = $languages->firstWhere('code', $currentLocale);
                             $currentLanguageName = $currentLanguage ? ($currentLanguage->native_name ?? $currentLanguage->name ?? strtoupper($currentLanguage->code)) : '';
@@ -423,7 +389,7 @@
                                     class="w-full px-3 py-2 text-sm border-0 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-between">
                                 <div class="flex items-center">
                                     <span class="inline-flex items-center justify-center w-5 h-5 rounded-full overflow-hidden mr-2 flex-shrink-0">
-                                        {!! getFlagCircleSvgNav($currentLocale) !!}
+                                        <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($currentLocale) }} fis" style="font-size: 1.25rem;"></span>
                                     </span>
                                     <span>{{ $currentLanguageName }}</span>
                                 </div>
@@ -445,10 +411,10 @@
                                         $languageName = $language->native_name ?? $language->name ?? strtoupper($language->code);
                                     @endphp
                                     <button type="button"
-                                            @click="selected = '{{ $language->code }}'; open = false; window.location.href = '{{ url()->current() }}?lang={{ $language->code }}'"
+                                            @click="selected = '{{ $language->code }}'; open = false; window.location.href = '{{ request()->fullUrlWithQuery(['lang' => $language->code]) }}'"
                                             class="w-full flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 {{ $currentLocale === $language->code ? 'bg-gray-50 font-semibold' : '' }}">
                                         <span class="inline-flex items-center justify-center w-5 h-5 rounded-full overflow-hidden mr-2 flex-shrink-0">
-                                            {!! getFlagCircleSvgNav($language->code) !!}
+                                            <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($language->code) }} fis" style="font-size: 1.25rem;"></span>
                                         </span>
                                         <span>{{ $languageName }}</span>
                                         @if($currentLocale === $language->code)
@@ -461,132 +427,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Login Modal (Desktop and Mobile/Tablet) -->
-    <div id="loginModal"
-         x-show="loginModalOpen"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 bg-black bg-opacity-50 z-[60] flex items-center justify-center p-4"
-         onclick="if(event.target === this) { const modal = document.getElementById('loginModal'); if(modal) modal.style.display = 'none'; const nav = document.querySelector('nav'); if(nav && nav.__x && nav.__x.$data) nav.__x.$data.loginModalOpen = false; }"
-         style="display: none;">
-        <div onclick="event.stopPropagation();"
-             x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100"
-             x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100 scale-100"
-             x-transition:leave-end="opacity-0 scale-95"
-             class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-2xl font-bold text-gray-900">{{ __('Login') }}</h3>
-                <button type="button"
-                        onclick="const modal = document.getElementById('loginModal'); if(modal) modal.style.display = 'none'; const nav = document.querySelector('nav'); if(nav && nav.__x && nav.__x.$data) nav.__x.$data.loginModalOpen = false;"
-                        class="text-gray-400 hover:text-gray-600 transition">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Session Status -->
-            @if(session('status'))
-                <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            <!-- Error Messages -->
-            @if($errors->any())
-                <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <div class="flex items-start">
-                        <svg class="w-5 h-5 text-red-600 mt-0.5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <div class="flex-1">
-                            <h4 class="text-sm font-semibold text-red-800 mb-1">{{ __('Erreur de connexion') }}</h4>
-                            <ul class="list-disc list-inside text-sm text-red-700 space-y-1">
-                                @foreach($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('client.login') }}">
-                @csrf
-
-                <!-- Email Address -->
-                <div class="mb-4">
-                    <label for="modal_email" class="block text-sm font-medium text-gray-700 mb-2">{{ __('Email') }}</label>
-                    <input id="modal_email" 
-                           class="w-full px-3 py-2 border {{ $errors->has('email') ? 'border-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
-                           type="email" 
-                           name="email" 
-                           value="{{ old('email') }}" 
-                           required 
-                           autofocus 
-                           autocomplete="username" />
-                    @error('email')
-                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
-
-                <!-- Password -->
-                <div class="mb-4">
-                    <label for="modal_password" class="block text-sm font-medium text-gray-700 mb-2">{{ __('Password') }}</label>
-                    <input id="modal_password" 
-                           class="w-full px-3 py-2 border {{ $errors->has('password') ? 'border-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" 
-                           type="password" 
-                           name="password" 
-                           required 
-                           autocomplete="current-password" />
-                    @error('password')
-                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
-
-                <!-- Remember Me -->
-                <div class="mb-4">
-                    <label class="inline-flex items-center">
-                        <input type="checkbox" 
-                               class="rounded border-gray-300 text-primary focus:ring-primary" 
-                               name="remember">
-                        <span class="ml-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-                    </label>
-                </div>
-
-                <div class="flex items-center justify-end mb-4">
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="text-sm text-gray-600 hover:text-gray-900">
-                            {{ __('Forgot your password?') }}
-                        </a>
-                    @endif
-                </div>
-
-                <button type="submit" 
-                        class="w-full bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 font-semibold transition">
-                    {{ __('Log in') }}
-                </button>
-            </form>
         </div>
     </div>
 </nav>

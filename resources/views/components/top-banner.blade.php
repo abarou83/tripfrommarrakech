@@ -1,7 +1,7 @@
 @props([
     'showHero' => false,
-    'title' => 'Explorez le monde',
-    'subtitle' => "Découvrez des aventures extraordinaires et créez des souvenirs inoubliables",
+    'title' => __('Explore the world'),
+    'subtitle' => __("Discover extraordinary adventures and create unforgettable memories"),
 ])
 
 @php
@@ -27,17 +27,20 @@
                             <img src="{{ Storage::url($bannerImage->path) }}" alt="{{ $translation ? $translation->title : 'Banner' }}"
                                  class="w-full h-full object-cover sm:rounded-b-2xl" />
                             @if($showHero && $loop->first)
-                            <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="absolute inset-0 flex items-end justify-center pb-[15%] sm:pb-[13%]">
                                 <div class="w-full px-4 sm:px-6 lg:px-8">
                                     <div class="max-w-7xl mx-auto text-center">
                                             <h1 class="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-white mb-4" style="text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 0, 0, 0.3);">
-                                                {{ $translation ? $translation->title : 'Explorez le monde' }}
+                                                {{ $translation ? $translation->title : __('Explore the world') }}
                                             </h1>
+                                        @if($translation && $translation->slug)
                                         <p class="text-lg sm:text-xl text-white max-w-3xl mx-auto mb-8">
-                                            {{ $translation && $translation->slug ? $translation->slug : 'Découvrez des aventures extraordinaires et créez des souvenirs inoubliables' }}
+                                            {{ $translation->slug }}
                                         </p>
+                                        @endif
+                                        @if($bn->link_url)
                                         <div class="flex items-center justify-center">
-                                            <a href="{{ route('tours.index') }}" class="button-personalize">
+                                            <a href="{{ $bn->link_url }}" class="button-personalize">
                                                 <div class="bubble-layer bubble-1"></div>
                                                 <div class="bubble-layer bubble-2"></div>
                                                 <div class="bubble-layer bubble-3"></div>
@@ -45,9 +48,10 @@
                                                 <div class="bubble-layer bubble-5"></div>
                                                 <div class="bubble-layer bubble-6"></div>
                                                 <div class="bubble-layer bubble-7"></div>
-                                                <span>Personalize Your Trip</span>
+                                                <span>{{ __('Discover') }}</span>
                                             </a>
                                         </div>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -60,7 +64,7 @@
                                     @if($bn->link_url)
                                         <div class="mt-3">
                                             <a href="{{ $bn->link_url }}" class="inline-flex items-center px-5 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90">
-                                                <i class="fas fa-link mr-2"></i> Découvrir
+                                                <i class="fas fa-link mr-2"></i> {{ __('Discover') }}
                                             </a>
                                         </div>
                                     @endif
@@ -73,11 +77,19 @@
             @endforeach
         </div>
         <div class="swiper-pagination"></div>
-        <div class="swiper-button-prev"></div>
-        <div class="swiper-button-next"></div>
     </div>
 
     <style>
+        /* Simple fade effect for banner */
+        #globalTopBanner .swiper-pagination-bullet {
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 1;
+        }
+
+        #globalTopBanner .swiper-pagination-bullet-active {
+            background: rgba(255, 255, 255, 1);
+        }
+
         /* From Uiverse.io by mdanarul_9390 */
         .button-personalize {
             position: relative;
@@ -330,13 +342,21 @@
                 
                 new Swiper('#globalTopBanner', {
                     loop: canLoop,
-                    speed: 700,
+                    speed: 800,
                     spaceBetween: 0,
-                    autoplay: { delay: 4000, disableOnInteraction: false },
-                    pagination: { el: '#globalTopBanner .swiper-pagination', clickable: true },
-                    navigation: { nextEl: '#globalTopBanner .swiper-button-next', prevEl: '#globalTopBanner .swiper-button-prev' },
+                    autoplay: { 
+                        delay: 5000, 
+                        disableOnInteraction: false
+                    },
+                    pagination: { 
+                        el: '#globalTopBanner .swiper-pagination', 
+                        clickable: true
+                    },
                     slidesPerView: 1,
-                    effect: 'slide',
+                    effect: 'fade',
+                    fadeEffect: {
+                        crossFade: true
+                    },
                 });
             }
         });

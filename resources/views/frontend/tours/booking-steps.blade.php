@@ -20,14 +20,15 @@
         <!-- Header -->
         <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-6 sm:mb-8 flex items-center">
             <i class="fas fa-tags mr-3 text-xl sm:text-2xl" style="color: {{ primary_color() }};"></i>
-            <span>Choisissez votre formule</span>
+            <span>{{ __('Choose your formula') }}</span>
         </h2>
         
         <!-- Liste de toutes les options de tarifs -->
         <div class="space-y-3 sm:space-y-4">
             <template x-for="pricing in [...groupPricings, ...privatePricings]" :key="pricing.id">
-                <div class="bg-white rounded-xl shadow-md border-2 transition-all duration-300 relative"
-                     :class="selectedPricingId == pricing.id ? 'border-primary shadow-lg' : 'border-gray-200'">
+                <div class="bg-white rounded-xl shadow-md border-2 transition-all duration-300 relative cursor-pointer"
+                     :class="selectedPricingId == pricing.id ? 'border-primary shadow-lg' : 'border-gray-200 hover:border-primary/50'"
+                     @click="selectPricing(pricing)">
                     
                     <!-- Header avec radio et prix -->
                     <div class="p-3 sm:p-5">
@@ -38,10 +39,11 @@
                                        :value="pricing.id"
                                        :checked="selectedPricingId == pricing.id"
                                        @change="async () => { await onPricingChange(pricing); if(selectedTime) calculateTotal(); }"
-                                       class="mt-1 w-5 h-5 mr-3 sm:mr-4 flex-shrink-0"
+                                       @click.stop
+                                       class="mt-1 w-5 h-5 mr-3 sm:mr-4 flex-shrink-0 cursor-pointer"
                                        style="accent-color: {{ primary_color() }};">
                                 <div class="flex-1 min-w-0">
-                                    <h4 class="text-lg sm:text-xl font-bold text-gray-900 mb-1 truncate" x-text="pricing.title || (pricing.pricing_mode === 'group' ? 'Tarif Groupe' : 'Tarif Privé')"></h4>
+                                    <h4 class="text-lg sm:text-xl font-bold text-gray-900 mb-1 truncate" x-text="pricing.title || (pricing.pricing_mode === 'group' ? @js(__('Group Rate')) : @js(__('Private Rate')))"></h4>
                                     <p class="text-sm text-gray-600" x-text="formatDate(selectedDate)"></p>
                                 </div>
                             </div>
@@ -68,15 +70,15 @@
                         <div class="pt-4">
                             <label class="block text-base font-semibold text-gray-900 mb-3">
                                 <i class="fas fa-clock mr-2" style="color: {{ primary_color() }};"></i>
-                                Heure de départ
+                                {{ __('Departure time') }}
                             </label>
                             <div x-show="loadingTimes" class="text-center py-4">
                                 <i class="fas fa-spinner fa-spin text-gray-400"></i>
                             </div>
                             <div x-show="!loadingTimes && departureTimes.length > 0" class="flex flex-wrap gap-2">
                                 <template x-for="time in departureTimes" :key="time.id">
-                                    <button type="button"
-                                            @click="selectedTime = time.id; calculateTotal()"
+                            <button type="button"
+                                    @click.stop="selectedTime = time.id; calculateTotal()"
                                             :class="selectedTime == time.id ? 'text-white' : 'bg-white text-gray-700 border-gray-300 hover:border-primary'"
                                             class="px-5 py-2.5 rounded-lg font-semibold text-sm border-2 transition-all duration-200"
                                             :style="selectedTime == time.id ? 'background-color: {{ primary_color() }}; border-color: {{ primary_color() }};' : ''"
@@ -86,7 +88,7 @@
                                 </template>
                             </div>
                             <div x-show="!loadingTimes && departureTimes.length === 0" class="text-sm text-gray-500 italic">
-                                Aucune heure configurée
+                                {{ __('No time configured') }}
                             </div>
                         </div>
                         
@@ -94,9 +96,9 @@
                         <div class="flex items-start">
                             <i class="fas fa-check-circle mr-2 text-green-500 mt-0.5 flex-shrink-0 text-sm"></i>
                             <div class="text-xs sm:text-sm text-gray-600">
-                                <span class="font-semibold text-gray-900">Annulation gratuite</span>
-                                <span class="hidden sm:inline"> avant le <span x-text="getCancellationDate()"></span> (heure locale)</span>
-                                <span class="sm:hidden"> avant le <span x-text="getCancellationDate()"></span></span>
+                                <span class="font-semibold text-gray-900">{{ __('Free cancellation') }}</span>
+                                <span class="hidden sm:inline"> {{ __('before') }} <span x-text="getCancellationDate()"></span> {{ __('(local time)') }}</span>
+                                <span class="sm:hidden"> {{ __('before') }} <span x-text="getCancellationDate()"></span></span>
                             </div>
                         </div>
                         
@@ -107,14 +109,14 @@
                                 <div class="space-y-1.5">
                                     <div x-show="adults > 0" class="flex justify-between items-center text-xs sm:text-sm gap-2">
                                         <span class="text-gray-700 truncate">
-                                            <span x-text="adults"></span> Adulte(s) × 
+                                            <span x-text="adults"></span> {{ __('Adult(s)') }} × 
                                             <span x-text="formatPrice(pricing.price)"></span>
                                         </span>
                                         <span class="font-semibold text-gray-900 flex-shrink-0" x-text="formatPrice(adults * pricing.price)"></span>
                                     </div>
                                     <div x-show="children > 0" class="flex justify-between items-center text-xs sm:text-sm gap-2">
                                         <span class="text-gray-700 truncate">
-                                            <span x-text="children"></span> Enfant(s) × 
+                                            <span x-text="children"></span> {{ __('Child(ren)') }} × 
                                             <span x-text="formatPrice(pricing.child_price || pricing.price)"></span>
                                             <span x-show="pricing.child_price && pricing.child_price < pricing.price" 
                                                   class="ml-1 sm:ml-2 px-1.5 sm:px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700"
@@ -125,10 +127,10 @@
                                     </div>
                                     <div x-show="infants > 0" class="flex justify-between items-center text-xs sm:text-sm gap-2">
                                         <span class="text-gray-700 truncate">
-                                            <span x-text="infants"></span> Bébé(s) × 
-                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : 'Gratuit'"></span>
+                                            <span x-text="infants"></span> {{ __('Baby(ies)') }} × 
+                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : @js(__('FREE'))"></span>
                                         </span>
-                                        <span class="font-semibold text-blue-700 flex-shrink-0" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : 'Gratuit'"></span>
+                                        <span class="font-semibold text-blue-700 flex-shrink-0" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : @js(__('FREE'))"></span>
                                     </div>
                                 </div>
                             </template>
@@ -137,7 +139,7 @@
                             <template x-if="pricing.pricing_mode === 'private'">
                                 <div class="flex justify-between items-center text-xs sm:text-sm gap-2">
                                     <span class="text-gray-700 truncate">
-                                        <span x-text="participants"></span> personne(s) × 
+                                        <span x-text="participants"></span> {{ __('person(s)') }} × 
                                         <span x-text="formatPrice(participants > 0 ? getPrivatePriceForParticipants(pricing, participants) / participants : getPrivatePriceForParticipants(pricing, 1))"></span>
                                     </span>
                                     <span class="font-semibold text-gray-900 flex-shrink-0" x-text="formatPrice(getPrivatePriceForParticipants(pricing, participants))"></span>
@@ -145,6 +147,94 @@
                             </template>
                         </div>
                         
+                        <!-- Hébergements (dans Step 1) -->
+                        <div x-show="selectedPricingId == pricing.id && !loadingAccommodations && accommodations.length > 0" 
+                             class="pt-5 border-t space-y-4"
+                             style="border-color: {{ primary_color() }};">
+                            <div>
+                                <h4 class="text-base font-bold text-gray-900 mb-4">
+                                    <i class="fas fa-hotel mr-2" style="color: {{ primary_color() }};"></i>
+                                    {{ __('Accommodation') }}
+                                </h4>
+
+                                <div class="space-y-3">
+                                    <template x-for="accommodation in accommodations" :key="accommodation.id">
+                                        <div class="border rounded-lg p-4 transition-all border-gray-200 bg-white">
+                                            <div class="flex items-center gap-2 mb-3">
+                                                <h5 class="font-semibold text-gray-900 text-sm" x-text="accommodation.name"></h5>
+                                                <template x-if="accommodation.stars && accommodation.stars > 0">
+                                                    <div class="flex items-center">
+                                                        <template x-for="(star, index) in Array(Math.max(0, Math.min(accommodation.stars || 0, 5))).fill(0)" :key="'star-' + accommodation.id + '-' + index">
+                                                            <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                                <span x-show="!accommodation.is_optional" 
+                                                      class="px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-800">
+                                                    {{ __('Included') }}
+                                                </span>
+                                                <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800"
+                                                      x-text="(accommodation.nights || 1) + ' ' + ((accommodation.nights || 1) > 1 ? @js(__('nights')) : @js(__('night')))">
+                                                </span>
+                                            </div>
+                                            <p x-show="accommodation.location" class="text-xs text-gray-600 mb-3" x-text="accommodation.location"></p>
+                                            
+                                            <!-- Sélection des types de chambres avec quantités -->
+                                            <div x-show="accommodation.rooms && accommodation.rooms.length > 0" 
+                                                 class="mt-3 pt-3 border-t border-gray-200 space-y-3">
+                                                <label class="block text-xs font-semibold text-gray-700 mb-2">{{ __('Available room types') }}</label>
+                                                <template x-for="room in accommodation.rooms" :key="room.id">
+                                                    <div class="space-y-2">
+                                                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                                                            <div class="flex-1">
+                                                                <div class="flex items-center gap-2 mb-1">
+                                                                    <span class="text-sm font-medium text-gray-900" x-text="room.type_name"></span>
+                                                                    <span class="text-xs text-gray-500">(max: <span x-text="room.max_occupancy"></span> {{ __('pers.') }})</span>
+                                                                </div>
+                                                                <div class="text-xs font-semibold text-blue-600" x-text="formatPrice(room.price_per_night) + ' ' + @js(__('per night'))"></div>
+                                                            </div>
+                                                            <div class="flex items-center gap-2 ml-4">
+                                                                <label class="flex items-center gap-2">
+                                                                    <span class="text-xs text-gray-600 whitespace-nowrap">{{ __('Quantity:') }}</span>
+                                                                    <button type="button" 
+                                                                            @click="decrementRoom(accommodation.id, room.id)"
+                                                                            class="w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all text-xs"
+                                                                            :class="selectedRooms[accommodation.id + '-' + room.id] > 0 ? 'border-primary text-primary' : 'border-gray-300 text-gray-400'"
+                                                                            style="border-color: {{ primary_color() }};"
+                                                                            :disabled="!selectedRooms[accommodation.id + '-' + room.id] || selectedRooms[accommodation.id + '-' + room.id] <= 0">
+                                                                        <i class="fas fa-minus"></i>
+                                                                    </button>
+                                                                    <input type="number" 
+                                                                           x-model.number="selectedRooms[accommodation.id + '-' + room.id]"
+                                                                           @change="if(selectedRooms[accommodation.id + '-' + room.id] <= 0) delete selectedRooms[accommodation.id + '-' + room.id]; calculateTotal();"
+                                                                           min="0" 
+                                                                           class="w-16 text-center font-bold text-sm text-gray-900 border-2 rounded-lg px-2 py-1"
+                                                                           style="border-color: {{ primary_color() }};"
+                                                                           placeholder="0">
+                                                                    <button type="button" 
+                                                                            @click="incrementRoom(accommodation.id, room.id)"
+                                                                            class="w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all text-xs"
+                                                                            style="border-color: {{ primary_color() }}; color: {{ primary_color() }};">
+                                                                        <i class="fas fa-plus"></i>
+                                                                    </button>
+                                                                </label>
+                                                                <div class="text-right ml-3">
+                                                                    <div class="text-sm font-bold text-gray-900" 
+                                                                         x-show="selectedRooms[accommodation.id + '-' + room.id] > 0"
+                                                                         x-text="formatPrice((selectedRooms[accommodation.id + '-' + room.id] || 0) * room.price_per_night * (accommodation.nights || 1))">
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Options supplémentaires (dans Step 1) -->
                         <div x-show="selectedPricingId == pricing.id && !loadingAddons && addons.length > 0" 
                              class="pt-5 border-t space-y-4"
@@ -152,7 +242,7 @@
                             <div>
                                 <h4 class="text-base font-bold text-gray-900 mb-4">
                                     <i class="fas fa-plus-circle mr-2" style="color: {{ primary_color() }};"></i>
-                                    Options supplémentaires
+                                    {{ __('Additional options') }}
                                 </h4>
                                 <div class="space-y-2">
                                     <template x-for="addon in addons" :key="addon.id">
@@ -172,14 +262,14 @@
                                                         <div class="text-xs sm:text-sm font-medium text-gray-900 truncate" x-text="addon.name"></div>
                                                         <span x-show="addon.is_required && !addon.is_included" 
                                                               class="px-2 py-0.5 rounded text-xs font-semibold bg-red-600 text-white flex-shrink-0">
-                                                            Obligatoire
+                                                            {{ __('Required') }}
                                                         </span>
                                                     </div>
                                                 </div>
                                             </div>
                                             <div class="text-left sm:text-right ml-7 sm:ml-3 flex-shrink-0" x-show="!addon.is_included">
                                                 <div class="text-xs sm:text-sm font-semibold text-gray-900"
-                                                     x-text="addon.pricing_type === 'free' ? 'Gratuit' : getAddonPriceLabel(addon)">
+                                                     x-text="addon.pricing_type === 'free' ? @js(__('FREE')) : getAddonPriceLabel(addon)">
                                                 </div>
                                             </div>
                                         </label>
@@ -191,7 +281,7 @@
                         <!-- Total et bouton Réserver maintenant -->
                         <div class="pt-4 border-t-2 border-gray-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                             <div>
-                                <div class="text-xs sm:text-sm font-semibold text-gray-600">TOTAL</div>
+                                <div class="text-xs sm:text-sm font-semibold text-gray-600">{{ __('TOTAL') }}</div>
                             </div>
                             <div class="flex items-center gap-3 sm:gap-4">
                                 <div class="text-right flex-1 sm:flex-none">
@@ -201,12 +291,12 @@
                                     </div>
                                 </div>
                                 <button type="button"
-                                        @click="addToCart()"
+                                        @click.stop="addToCart()"
                                         :disabled="!selectedTime || selectedPricingId != pricing.id || !totalPrice || !areRequiredAddonsSelected()"
                                         class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
                                         style="background-color: {{ primary_color() }}; color: white;">
-                                    <span class="hidden sm:inline">Ajouter au panier</span>
-                                    <span class="sm:hidden">Au panier</span>
+                                    <span class="hidden sm:inline">{{ __('Add to cart') }}</span>
+                                    <span class="sm:hidden">{{ __('Add to cart') }}</span>
                                 </button>
                             </div>
                         </div>
@@ -221,14 +311,14 @@
                                 <div class="space-y-1.5">
                                     <div x-show="adults > 0" class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                         <span class="truncate">
-                                            <span x-text="adults"></span> Adulte(s) × 
+                                            <span x-text="adults"></span> {{ __('Adult(s)') }} × 
                                             <span x-text="formatPrice(pricing.price)"></span>
                                         </span>
                                         <span class="font-semibold flex-shrink-0" x-text="formatPrice(adults * pricing.price)"></span>
                                     </div>
                                     <div x-show="children > 0" class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                         <span class="truncate">
-                                            <span x-text="children"></span> Enfant(s) × 
+                                            <span x-text="children"></span> {{ __('Child(ren)') }} × 
                                             <span x-text="formatPrice(pricing.child_price || pricing.price)"></span>
                                             <span x-show="pricing.child_price && pricing.child_price < pricing.price" 
                                                   class="ml-1 sm:ml-2 px-1.5 sm:px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700"
@@ -239,10 +329,10 @@
                                     </div>
                                     <div x-show="infants > 0" class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                         <span class="truncate">
-                                            <span x-text="infants"></span> Bébé(s) × 
-                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : 'Gratuit'"></span>
+                                            <span x-text="infants"></span> {{ __('Baby(ies)') }} × 
+                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : @js(__('FREE'))"></span>
                                         </span>
-                                        <span class="font-semibold text-blue-700 flex-shrink-0" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : 'Gratuit'"></span>
+                                        <span class="font-semibold text-blue-700 flex-shrink-0" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : @js(__('FREE'))"></span>
                                     </div>
                                 </div>
                             </template>
@@ -251,7 +341,7 @@
                             <template x-if="pricing.pricing_mode === 'private'">
                                 <div class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                     <span class="truncate">
-                                        <span x-text="participants"></span> personne(s) × 
+                                        <span x-text="participants"></span> {{ __('person(s)') }} × 
                                         <span x-text="formatPrice(participants > 0 ? getPrivatePriceForParticipants(pricing, participants) / participants : getPrivatePriceForParticipants(pricing, 1))"></span>
                                     </span>
                                     <span class="font-semibold flex-shrink-0" x-text="formatPrice(getPrivatePriceForParticipants(pricing, participants))"></span>
@@ -262,7 +352,7 @@
                         <!-- Bouton Réserver maintenant pour les options non sélectionnées -->
                         <div class="pt-3 sm:pt-4 border-t-2 border-gray-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4">
                             <div>
-                                <div class="text-xs sm:text-sm font-semibold text-gray-600">TOTAL</div>
+                                <div class="text-xs sm:text-sm font-semibold text-gray-600">{{ __('TOTAL') }}</div>
                             </div>
                             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 sm:gap-4 w-full sm:w-auto">
                                 <div class="text-left sm:text-right flex-1 sm:flex-none">
@@ -272,12 +362,12 @@
                                     </div>
                                 </div>
                                 <button type="button"
-                                        @click="proceedToBooking()"
+                                        @click.stop="proceedToBooking()"
                                         :disabled="!selectedTime || selectedPricingId != pricing.id || !totalPrice"
                                         class="flex-1 sm:flex-none w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
                                         style="background-color: {{ primary_color() }}; color: white;">
-                                    <span class="hidden sm:inline">Réserver maintenant</span>
-                                    <span class="sm:hidden">Réserver</span>
+                                    <span class="hidden sm:inline">{{ __('Book now') }}</span>
+                                    <span class="sm:hidden">{{ __('Book') }}</span>
                                 </button>
                             </div>
                         </div>
@@ -290,7 +380,7 @@
         <div x-show="groupPricings.length === 0 && privatePricings.length === 0" 
              class="bg-white rounded-lg p-8 text-center border border-gray-200">
             <i class="fas fa-exclamation-triangle text-gray-400 text-4xl mb-3"></i>
-            <p class="text-sm text-gray-500">Aucun tarif configuré pour ce tour</p>
+            <p class="text-sm text-gray-500">{{ __('No pricing configured for this tour') }}</p>
         </div>
     </div>
 
@@ -305,8 +395,9 @@
         <div class="space-y-4">
             <!-- Option sélectionnée avec tous les détails -->
             <template x-for="pricing in [...groupPricings, ...privatePricings]" :key="pricing.id">
-                <div class="bg-white rounded-lg border-2 transition-all duration-300 relative"
-                     :class="selectedPricingId == pricing.id ? 'border-green-500' : 'border-gray-200'">
+                <div class="bg-white rounded-lg border-2 transition-all duration-300 relative cursor-pointer"
+                     :class="selectedPricingId == pricing.id ? 'border-green-500' : 'border-gray-200 hover:border-green-300'"
+                     @click="selectPricing(pricing)">
                     
                     <!-- Header avec radio et prix -->
                     <div class="p-5">
@@ -320,7 +411,7 @@
                                        class="mt-1 w-5 h-5 mr-4 flex-shrink-0" 
                                        style="accent-color: #10b981;">
                                 <div class="flex-1">
-                                    <h4 class="text-lg font-bold text-gray-900 mb-1" x-text="pricing.title || (pricing.pricing_mode === 'group' ? 'Tarif Groupe' : 'Tarif Privé')"></h4>
+                                    <h4 class="text-lg font-bold text-gray-900 mb-1" x-text="pricing.title || (pricing.pricing_mode === 'group' ? @js(__('Group Rate')) : @js(__('Private Rate')))"></h4>
                                     <p class="text-sm text-gray-600" x-text="formatDate(selectedDate)"></p>
                                 </div>
                             </div>
@@ -355,8 +446,8 @@
                         <div class="flex items-start">
                             <i class="fas fa-check-circle mr-2 text-green-500 mt-0.5 flex-shrink-0"></i>
                             <div class="text-sm text-gray-600">
-                                <span class="font-semibold text-gray-900">Annulation gratuite</span>
-                                <span> avant le <span x-text="getCancellationDate()"></span> (heure locale)</span>
+                                <span class="font-semibold text-gray-900">{{ __('Free cancellation') }}</span>
+                                <span> {{ __('before') }} <span x-text="getCancellationDate()"></span> {{ __('(local time)') }}</span>
                             </div>
                         </div>
                         
@@ -367,14 +458,14 @@
                                 <div class="space-y-1.5">
                                     <div x-show="adults > 0" class="flex justify-between items-center text-sm">
                                         <span class="text-gray-700">
-                                            <span x-text="adults"></span> Adulte(s) × 
+                                            <span x-text="adults"></span> {{ __('Adult(s)') }} × 
                                             <span x-text="formatPrice(pricing.price)"></span>
                                         </span>
                                         <span class="font-semibold text-gray-900" x-text="formatPrice(adults * pricing.price)"></span>
                                     </div>
                                     <div x-show="children > 0" class="flex justify-between items-center text-sm">
                                         <span class="text-gray-700">
-                                            <span x-text="children"></span> Enfant(s) × 
+                                            <span x-text="children"></span> {{ __('Child(ren)') }} × 
                                             <span x-text="formatPrice(pricing.child_price || pricing.price)"></span>
                                             <span x-show="pricing.child_price && pricing.child_price < pricing.price" 
                                                   class="ml-2 px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700"
@@ -385,10 +476,10 @@
                                     </div>
                                     <div x-show="infants > 0" class="flex justify-between items-center text-sm">
                                         <span class="text-gray-700">
-                                            <span x-text="infants"></span> Bébé(s) × 
-                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : 'Gratuit'"></span>
+                                            <span x-text="infants"></span> {{ __('Baby(ies)') }} × 
+                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : @js(__('FREE'))"></span>
                                         </span>
-                                        <span class="font-semibold text-blue-700" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : 'Gratuit'"></span>
+                                        <span class="font-semibold text-blue-700" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : @js(__('FREE'))"></span>
                                     </div>
                                 </div>
                             </template>
@@ -397,7 +488,7 @@
                             <template x-if="pricing.pricing_mode === 'private'">
                                 <div class="flex justify-between items-center text-sm">
                                     <span class="text-gray-700">
-                                        <span x-text="participants"></span> personne(s) × 
+                                        <span x-text="participants"></span> {{ __('person(s)') }} × 
                                         <span x-text="formatPrice(participants > 0 ? getPrivatePriceForParticipants(pricing, participants) / participants : getPrivatePriceForParticipants(pricing, 1))"></span>
                                     </span>
                                     <span class="font-semibold text-gray-900" x-text="formatPrice(getPrivatePriceForParticipants(pricing, participants))"></span>
@@ -418,14 +509,35 @@
                                     </template>
                                 </div>
                             </template>
+
+                            <!-- Hébergement (si sélectionné) -->
+                            <template x-if="priceData && priceData.accommodation_rooms && priceData.accommodation_rooms.length > 0 && selectedPricingId == pricing.id">
+                                <div class="pt-2 mt-2 border-t border-gray-200 space-y-2">
+                                    <template x-for="room in priceData.accommodation_rooms" :key="room.room_id + '-' + room.quantity">
+                                        <div class="space-y-1">
+                                            <div class="flex justify-between items-center text-sm">
+                                                <div>
+                                                    <span class="text-gray-700 font-medium" x-text="room.accommodation_name"></span>
+                                                    <span class="text-gray-500 text-xs ml-1" x-text="'(' + room.room_type_name + ')'"></span>
+                                                    <span x-show="room.quantity > 1" class="text-gray-500 text-xs ml-1" x-text="'× ' + room.quantity"></span>
+                                                </div>
+                                                <span class="font-semibold text-gray-900" 
+                                                      x-text="formatPrice(room.subtotal)">
+                                                </span>
+                                            </div>
+                                            <div class="text-xs text-gray-500 ml-1" x-text="room.nights + ' ' + (room.nights > 1 ? @js(__('nights')) : @js(__('night'))) + ' × ' + formatPrice(room.price_per_night) + (room.quantity > 1 ? ' × ' + room.quantity : '')"></div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
                         </div>
                         
                         <!-- Total et bouton Book Now -->
                         <div class="pt-6 border-t-2 flex items-center justify-between"
                              style="border-color: {{ primary_color() }};">
                             <div>
-                                <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">TOTAL</div>
-                                <div class="text-xs text-gray-600">Tous les frais inclus</div>
+                                <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{{ __('TOTAL') }}</div>
+                                <div class="text-xs text-gray-600">{{ __('All fees included') }}</div>
                             </div>
                             <div class="flex items-center gap-4">
                                 <div class="text-right">
@@ -435,12 +547,12 @@
                                     </div>
                                 </div>
                                 <button type="button" 
-                                        @click="addToCart()"
+                                        @click.stop="addToCart()"
                                         :disabled="!totalPrice || !selectedTime || selectedPricingId != pricing.id"
                                         class="px-6 py-3 rounded-lg font-bold text-sm sm:text-base transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50 shadow-lg hover:shadow-xl"
                                         style="background-color: {{ primary_color() }}; color: white;">
                                     <i class="fas fa-shopping-cart mr-2"></i>
-                                    Ajouter au panier
+                                    {{ __('Add to cart') }}
                                 </button>
                             </div>
                         </div>
@@ -455,14 +567,14 @@
                                 <div class="space-y-1.5">
                                     <div x-show="adults > 0" class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                         <span class="truncate">
-                                            <span x-text="adults"></span> Adulte(s) × 
+                                            <span x-text="adults"></span> {{ __('Adult(s)') }} × 
                                             <span x-text="formatPrice(pricing.price)"></span>
                                         </span>
                                         <span class="font-semibold flex-shrink-0" x-text="formatPrice(adults * pricing.price)"></span>
                                     </div>
                                     <div x-show="children > 0" class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                         <span class="truncate">
-                                            <span x-text="children"></span> Enfant(s) × 
+                                            <span x-text="children"></span> {{ __('Child(ren)') }} × 
                                             <span x-text="formatPrice(pricing.child_price || pricing.price)"></span>
                                             <span x-show="pricing.child_price && pricing.child_price < pricing.price" 
                                                   class="ml-1 sm:ml-2 px-1.5 sm:px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700"
@@ -473,10 +585,10 @@
                                     </div>
                                     <div x-show="infants > 0" class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                         <span class="truncate">
-                                            <span x-text="infants"></span> Bébé(s) × 
-                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : 'Gratuit'"></span>
+                                            <span x-text="infants"></span> {{ __('Baby(ies)') }} × 
+                                            <span x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(pricing.infant_price) : @js(__('FREE'))"></span>
                                         </span>
-                                        <span class="font-semibold text-blue-700 flex-shrink-0" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : 'Gratuit'"></span>
+                                        <span class="font-semibold text-blue-700 flex-shrink-0" x-text="(pricing.infant_price && pricing.infant_price > 0) ? formatPrice(infants * pricing.infant_price) : @js(__('FREE'))"></span>
                                     </div>
                                 </div>
                             </template>
@@ -485,7 +597,7 @@
                             <template x-if="pricing.pricing_mode === 'private'">
                                 <div class="flex justify-between items-center text-xs sm:text-sm text-gray-600 gap-2">
                                     <span class="truncate">
-                                        <span x-text="participants"></span> personne(s) × 
+                                        <span x-text="participants"></span> {{ __('person(s)') }} × 
                                         <span x-text="formatPrice(participants > 0 ? getPrivatePriceForParticipants(pricing, participants) / participants : getPrivatePriceForParticipants(pricing, 1))"></span>
                                     </span>
                                     <span class="font-semibold flex-shrink-0" x-text="formatPrice(getPrivatePriceForParticipants(pricing, participants))"></span>
@@ -496,7 +608,7 @@
                         <!-- Bouton Réserver maintenant pour les options non sélectionnées -->
                         <div class="pt-3 sm:pt-4 border-t-2 border-gray-300 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4">
                             <div>
-                                <div class="text-xs sm:text-sm font-semibold text-gray-600">TOTAL</div>
+                                <div class="text-xs sm:text-sm font-semibold text-gray-600">{{ __('TOTAL') }}</div>
                             </div>
                             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 sm:gap-4 w-full sm:w-auto">
                                 <div class="text-left sm:text-right flex-1 sm:flex-none">
@@ -506,12 +618,12 @@
                                     </div>
                                 </div>
                                 <button type="button"
-                                        @click="proceedToBooking()"
+                                        @click.stop="proceedToBooking()"
                                         :disabled="!selectedTime || selectedPricingId != pricing.id || !totalPrice"
                                         class="flex-1 sm:flex-none w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
                                         style="background-color: {{ primary_color() }}; color: white;">
-                                    <span class="hidden sm:inline">Réserver maintenant</span>
-                                    <span class="sm:hidden">Réserver</span>
+                                    <span class="hidden sm:inline">{{ __('Book now') }}</span>
+                                    <span class="sm:hidden">{{ __('Book') }}</span>
                                 </button>
                             </div>
                         </div>
@@ -524,7 +636,7 @@
         <div x-show="groupPricings.length === 0 && privatePricings.length === 0" 
              class="bg-white rounded-lg p-8 text-center border border-gray-200">
             <i class="fas fa-exclamation-triangle text-gray-400 text-4xl mb-3"></i>
-            <p class="text-sm text-gray-500">Aucun tarif configuré pour ce tour</p>
+            <p class="text-sm text-gray-500">{{ __('No pricing configured for this tour') }}</p>
         </div>
         
         <!-- Bouton retour -->
@@ -533,7 +645,7 @@
                     @click="currentStep = 2"
                     class="px-6 py-3 rounded-lg font-semibold text-base border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-all duration-300 flex items-center justify-center">
                 <i class="fas fa-arrow-left mr-2"></i>
-                <span>Retour</span>
+                <span>{{ __('Back') }}</span>
             </button>
         </div>
     </div>
@@ -562,11 +674,14 @@
             addons: [],
             selectedAddons: {},
             loadingAddons: false,
+            accommodations: [],
+            loadingAccommodations: false,
+            selectedRooms: {}, // Format: { 'accommodation_id-room_id': quantity }
             totalPrice: null,
             priceData: null,
             
             formatPrice(price) {
-                if (!price || price === null) return 'À consulter';
+                if (!price || price === null) return @js(__('On request'));
                 @php
                     $currentCurrency = \App\Helpers\CurrencyHelper::current();
                     $currencySymbol = $currentCurrency?->symbol ?? '€';
@@ -616,12 +731,22 @@
                 });
             },
 
+            async selectPricing(pricing) {
+                if (this.selectedPricingId != pricing.id) {
+                    await this.onPricingChange(pricing);
+                    if(this.selectedTime) this.calculateTotal();
+                }
+            },
+
             async onPricingChange(pricing) {
                 this.pricingMode = pricing.pricing_mode;
                 this.selectedPricingId = pricing.id;
                 this.selectedAddons = {};
-                // Charger les addons quand une formule est sélectionnée
-                await this.loadAddons();
+                // Charger les addons et hébergements quand une formule est sélectionnée
+                await Promise.all([
+                    this.loadAddons(),
+                    this.loadAccommodations()
+                ]);
             },
             
             onPricingModeChange() {
@@ -721,13 +846,54 @@
                 }
             },
 
+            async loadAccommodations() {
+                if (!this.pricingMode || !this.selectedPricingId) {
+                    this.accommodations = [];
+                    return;
+                }
+
+                // Use selectedDate if available, otherwise use today's date
+                const dateToUse = this.selectedDate || new Date().toISOString().split('T')[0];
+
+                this.loadingAccommodations = true;
+                try {
+                    const response = await fetch(`/api/v1/tours/${this.tourId}/pricing/${this.pricingMode}/accommodations?date=${dateToUse}`, {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.success && result.accommodations) {
+                        this.accommodations = result.accommodations;
+                        // Réinitialiser la sélection d'hébergement si nécessaire
+                        if (this.accommodations.length === 0) {
+                            this.selectedRooms = {};
+                        }
+                        this.calculateTotal();
+                    } else {
+                        this.accommodations = [];
+                        this.selectedRooms = {};
+                    }
+                } catch (error) {
+                    console.error('Error loading accommodations:', error);
+                    this.accommodations = [];
+                    this.selectedRooms = {};
+                } finally {
+                    this.loadingAccommodations = false;
+                }
+            },
+
             getAddonPriceLabel(addon) {
                 if (addon.pricing_type === 'per_person') {
                     return `+{{ $currencySymbol }}${parseFloat(addon.price).toFixed(2)}`;
                 } else if (addon.pricing_type === 'per_group') {
                     return `+{{ $currencySymbol }}${parseFloat(addon.price).toFixed(2)}`;
                 }
-                return 'Gratuit';
+                return @js(__('FREE'));
             },
             
             // Vérifier que tous les addons requis sont sélectionnés
@@ -752,6 +918,35 @@
                 // Add tour_date_id if time is selected
                 if (this.selectedTime) {
                     data.tour_date_id = this.selectedTime;
+                }
+
+                // Add accommodation data if any rooms are selected
+                if (this.selectedRooms && Object.keys(this.selectedRooms).length > 0) {
+                    const accommodationRooms = [];
+                    Object.keys(this.selectedRooms).forEach(key => {
+                        const quantity = this.selectedRooms[key];
+                        if (quantity > 0) {
+                            const [accommodationId, roomId] = key.split('-');
+                            const accommodation = this.accommodations.find(a => a.id == accommodationId);
+                            if (accommodation) {
+                                const room = accommodation.rooms.find(r => r.id == roomId);
+                                if (room) {
+                                    accommodationRooms.push({
+                                        accommodation_id: parseInt(accommodationId),
+                                        accommodation_room_id: parseInt(roomId),
+                                        room_type: room.type,
+                                        quantity: quantity,
+                                        price_per_night: room.price_per_night,
+                                        nights: accommodation.nights || 1
+                                    });
+                                }
+                            }
+                        }
+                    });
+                    
+                    if (accommodationRooms.length > 0) {
+                        data.accommodation_rooms = accommodationRooms;
+                    }
                 }
 
                 try {
@@ -801,14 +996,15 @@
 
             formatDate(dateStr) {
                 if (!dateStr) return '';
-                const date = new Date(dateStr);
-                return date.toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const date = new Date(dateStr + 'T00:00:00');
+                const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+                return date.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             },
 
             getSelectedTimeLabel() {
-                if (!this.selectedTime || !this.departureTimes.length) return 'Non sélectionné';
+                if (!this.selectedTime || !this.departureTimes.length) return @js(__('Not selected'));
                 const time = this.departureTimes.find(t => t.id == this.selectedTime);
-                return time ? time.time : 'Non sélectionné';
+                return time ? time.time : @js(__('Not selected'));
             },
             
             getSelectedPricingTitle() {
@@ -833,7 +1029,7 @@
             },
             
             getPricingTotalForDisplay(pricing) {
-                if (!pricing || !pricing.price) return 'À consulter';
+                if (!pricing || !pricing.price) return @js(__('On request'));
                 
                 if (pricing.pricing_mode === 'group') {
                     const adultTotal = (this.adults || 0) * pricing.price;
@@ -851,17 +1047,42 @@
             
             getCancellationDate() {
                 if (!this.selectedDate) return '';
-                const date = new Date(this.selectedDate);
+                const date = new Date(this.selectedDate + 'T00:00:00');
                 date.setDate(date.getDate() - 1);
-                return date.toLocaleDateString('fr-FR', { 
+                const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+                return date.toLocaleDateString(locale, { 
                     day: 'numeric', 
                     month: 'long', 
                     year: 'numeric' 
                 });
             },
 
+            incrementRoom(accommodationId, roomId) {
+                const key = accommodationId + '-' + roomId;
+                if (!this.selectedRooms[key]) {
+                    this.selectedRooms[key] = 0;
+                }
+                this.selectedRooms[key] = (this.selectedRooms[key] || 0) + 1;
+                this.calculateTotal();
+            },
+
+            decrementRoom(accommodationId, roomId) {
+                const key = accommodationId + '-' + roomId;
+                if (!this.selectedRooms[key] || this.selectedRooms[key] <= 0) {
+                    return;
+                }
+                this.selectedRooms[key] = this.selectedRooms[key] - 1;
+                if (this.selectedRooms[key] === 0) {
+                    delete this.selectedRooms[key];
+                }
+                this.calculateTotal();
+            },
+
             async addToCart() {
                 if (!this.totalPrice || !this.selectedTime) return;
+
+                // Récupérer le token CSRF dynamiquement
+                const csrfToken = window.getCsrfToken ? window.getCsrfToken() : (document.querySelector('meta[name="csrf-token"]')?.content || '');
 
                 const data = {
                     date: this.selectedDate,
@@ -873,8 +1094,37 @@
                     infants: this.pricingMode === 'group' ? this.infants : 0,
                     selected_addons: this.selectedAddons || {},
                     total_price: this.totalPrice,
-                    _token: document.querySelector('meta[name="csrf-token"]')?.content || ''
+                    _token: csrfToken
                 };
+
+                // Add accommodation data if any rooms are selected
+                if (this.selectedRooms && Object.keys(this.selectedRooms).length > 0) {
+                    const accommodationRooms = [];
+                    Object.keys(this.selectedRooms).forEach(key => {
+                        const quantity = this.selectedRooms[key];
+                        if (quantity > 0) {
+                            const [accommodationId, roomId] = key.split('-');
+                            const accommodation = this.accommodations.find(a => a.id == accommodationId);
+                            if (accommodation) {
+                                const room = accommodation.rooms.find(r => r.id == roomId);
+                                if (room) {
+                                    accommodationRooms.push({
+                                        accommodation_id: parseInt(accommodationId),
+                                        accommodation_room_id: parseInt(roomId),
+                                        room_type: room.type,
+                                        quantity: quantity,
+                                        price_per_night: room.price_per_night,
+                                        nights: accommodation.nights || 1
+                                    });
+                                }
+                            }
+                        }
+                    });
+                    
+                    if (accommodationRooms.length > 0) {
+                        data.accommodation_rooms = accommodationRooms;
+                    }
+                }
 
                 try {
                     const response = await fetch(`/cart/add/${this.tourId}`, {
@@ -882,7 +1132,7 @@
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            'X-CSRF-TOKEN': data._token,
+                            'X-CSRF-TOKEN': csrfToken,
                             'X-Requested-With': 'XMLHttpRequest'
                         },
                         body: JSON.stringify(data)
@@ -894,24 +1144,27 @@
                         // Rediriger vers le panier avec un message de succès
                         window.location.href = '/cart?added=1';
                     } else {
-                        alert('Erreur lors de l\'ajout au panier: ' + (result.message || 'Erreur inconnue'));
+                        alert(@js(__('Error adding to cart:')) + ' ' + (result.message || 'Erreur inconnue'));
                     }
                 } catch (error) {
                     console.error('Error adding to cart:', error);
-                    alert('Erreur lors de l\'ajout au panier. Veuillez réessayer.');
+                    alert(@js(__('Error adding to cart. Please try again.')));
                 }
             },
 
             async proceedToBooking() {
                 if (!this.totalPrice || !this.selectedTime) {
-                    alert('Veuillez d\'abord sélectionner une formule et une heure de départ.');
+                    alert(@js(__('Please first select a formula and a departure time.')));
                     return;
                 }
 
                 if (!this.selectedPricingId) {
-                    alert('Veuillez d\'abord sélectionner une formule.');
+                    alert(@js(__('Please first select a formula.')));
                     return;
                 }
+
+                // Récupérer le token CSRF dynamiquement
+                const csrfToken = window.getCsrfToken ? window.getCsrfToken() : (document.querySelector('meta[name="csrf-token"]')?.content || '');
 
                 // Préparer les données pour l'ajout au panier
                 const cartData = {
@@ -924,8 +1177,37 @@
                     infants: this.pricingMode === 'group' ? this.infants : 0,
                     selected_addons: this.selectedAddons || {},
                     total_price: this.totalPrice,
-                    _token: '{{ csrf_token() }}'
+                    _token: csrfToken
                 };
+
+                // Add accommodation data if any rooms are selected
+                if (this.selectedRooms && Object.keys(this.selectedRooms).length > 0) {
+                    const accommodationRooms = [];
+                    Object.keys(this.selectedRooms).forEach(key => {
+                        const quantity = this.selectedRooms[key];
+                        if (quantity > 0) {
+                            const [accommodationId, roomId] = key.split('-');
+                            const accommodation = this.accommodations.find(a => a.id == accommodationId);
+                            if (accommodation) {
+                                const room = accommodation.rooms.find(r => r.id == roomId);
+                                if (room) {
+                                    accommodationRooms.push({
+                                        accommodation_id: parseInt(accommodationId),
+                                        accommodation_room_id: parseInt(roomId),
+                                        room_type: room.type,
+                                        quantity: quantity,
+                                        price_per_night: room.price_per_night,
+                                        nights: accommodation.nights || 1
+                                    });
+                                }
+                            }
+                        }
+                    });
+                    
+                    if (accommodationRooms.length > 0) {
+                        cartData.accommodation_rooms = accommodationRooms;
+                    }
+                }
 
                 try {
                     // Ajouter au panier via AJAX
@@ -933,8 +1215,9 @@
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Accept': 'application/json'
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
                         },
                         body: JSON.stringify(cartData)
                     });
@@ -945,11 +1228,11 @@
                         // Rediriger vers le panier
                         window.location.href = '/cart?added=1';
                     } else {
-                        throw new Error(result.message || 'Erreur lors de l\'ajout au panier');
+                        throw new Error(result.message || @js(__('Error adding to cart:')));
                     }
                 } catch (error) {
                     console.error('Error adding to cart:', error);
-                    alert('Erreur lors de l\'ajout au panier. Veuillez réessayer.');
+                    alert(@js(__('Error adding to cart. Please try again.')));
                 }
             }
         }));

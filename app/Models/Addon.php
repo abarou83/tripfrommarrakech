@@ -21,6 +21,30 @@ class Addon extends Model
     ];
 
     /**
+     * Get translations for this addon
+     */
+    public function translations()
+    {
+        return $this->hasMany(AddonTranslation::class);
+    }
+
+    /**
+     * Get translated version of this addon
+     */
+    public function translate($locale = null)
+    {
+        $locale = $locale ?: app()->getLocale();
+
+        $translation = $this->translations()->where('locale', $locale)->first();
+
+        if ($translation) {
+            return $translation;
+        }
+
+        return $this->translations()->where('locale', config('app.fallback_locale'))->first();
+    }
+
+    /**
      * Get tours that have this addon
      */
     public function tours()

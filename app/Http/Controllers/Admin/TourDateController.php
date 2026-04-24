@@ -48,7 +48,7 @@ class TourDateController extends Controller
             'capacity' => $validated['capacity'],
         ]);
 
-        return redirect()->route('admin.tour-dates.index', $tour)
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=dates')
             ->with('success', 'Heure de départ ajoutée avec succès.');
     }
 
@@ -90,7 +90,7 @@ class TourDateController extends Controller
     {
         $tourDate->delete();
 
-        return redirect()->route('admin.tour-dates.index', $tour)
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=dates')
             ->with('success', 'Date supprimée avec succès.');
     }
 }

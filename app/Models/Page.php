@@ -37,6 +37,19 @@ class Page extends Model
         return $this->translations()->where('locale', config('app.fallback_locale'))->first();
     }
 
+    /**
+     * Get the URL key (translation slug or id based on url_rewrite setting)
+     */
+    public function getUrlKeyAttribute()
+    {
+        $urlRewrite = site_setting('url_rewrite', '1');
+        if ($urlRewrite && $urlRewrite !== '0') {
+            $translation = $this->translate();
+            return ($translation && $translation->slug) ? $translation->slug : $this->id;
+        }
+        return $this->id;
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

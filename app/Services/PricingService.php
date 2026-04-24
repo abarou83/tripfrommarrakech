@@ -324,9 +324,10 @@ class PricingService
             // Get is_included from pivot
             $isIncluded = (bool) ($pivot->is_included ?? false);
             
+            $addonTranslation = $addon->translate();
             $addonsDetails[] = [
                 'addon_id' => $addon->id,
-                'addon_name' => $addon->name,
+                'addon_name' => $addonTranslation ? $addonTranslation->name : $addon->name,
                 'pricing_type' => $addon->pricing_type,
                 'quantity' => $addon->pricing_type === 'per_person' ? $totalPeople : $quantity,
                 'unit_price' => $unitPrice,
@@ -397,9 +398,10 @@ class PricingService
 
             $addonsTotal += $addonTotal;
 
+            $addonTrans = $addon->translate();
             $addonsDetails[] = [
                 'addon_id' => $addon->id,
-                'addon_name' => $addon->name,
+                'addon_name' => $addonTrans ? $addonTrans->name : $addon->name,
                 'pricing_type' => $addon->pricing_type,
                 'quantity' => $addon->pricing_type === 'per_person' ? $totalPeople : $quantity,
                 'unit_price' => $unitPrice,
@@ -435,7 +437,8 @@ class PricingService
         int $children = 0,
         int $infants = 0,
         array $selectedAddons = [],
-        ?int $pricingId = null
+        ?int $pricingId = null,
+        ?array $accommodationData = null
     ): array {
         // Get pricing - use specific pricing_id if provided, otherwise find by mode and season
         if ($pricingId) {
@@ -501,8 +504,11 @@ class PricingService
         // Calculate addons using TourPricing relationship (new method)
         $addonsCalculation = $this->calculateAddonsPriceForPricing($pricing, $selectedAddons, $totalPeople);
 
+        // Calculate accommodation price if provided
+        $accommodationCalculation = $this->calculateAccommodationPrice($pricing, $accommodationData);
+
         // Calculate total
-        $totalPrice = $basePrice + $addonsCalculation['addons_total'];
+        $totalPrice = $basePrice + $addonsCalculation['addons_total'] + $accommodationCalculation['total'];
 
         return [
             'tour_id' => $tour->id,
@@ -515,8 +521,110 @@ class PricingService
             'base_breakdown' => $baseCalculation['breakdown'] ?? null,
             'addons' => $addonsCalculation['addons'],
             'addons_total' => round($addonsCalculation['addons_total'], 2),
+            'accommodation_rooms' => $accommodationCalculation['details'] ?? [],
+            'accommodation_total' => round($accommodationCalculation['total'], 2),
             'total_price' => round($totalPrice, 2),
             'currency' => 'EUR', // Can be made dynamic
+        ];
+    }
+
+    /**
+     * Calculate accommodation price for a pricing (supports multiple rooms)
+     * 
+     * @param TourPricing $pricing
+     * @param array|null $accommodationData ['rooms' => [...], 'nights' => int]
+     * @return array
+     */
+    public function calculateAccommodationPrice(TourPricing $pricing, ?array $accommodationData): array
+    {
+        if (!$accommodationData || empty($accommodationData['rooms']) || !is_array($accommodationData['rooms'])) {
+            return [
+                'total' => 0,
+                'details' => [],
+            ];
+        }
+
+        // Default nights (can be overridden per room)
+        $defaultNights = $accommodationData['nights'] ?? 1;
+        $totalPrice = 0;
+        $roomsDetails = [];
+
+        // Get room type names mapping
+        $roomTypeNames = [
+            'single' => 'Chambre Simple',
+            'double' => 'Chambre Double',
+            'twin' => 'Chambre Twin',
+            'triple' => 'Chambre Triple',
+        ];
+
+        foreach ($accommodationData['rooms'] as $roomData) {
+            if (empty($roomData['accommodation_id']) || empty($roomData['accommodation_room_id'])) {
+                continue;
+            }
+
+            // Verify accommodation belongs to this pricing
+            $accommodation = $pricing->accommodations()
+                ->where('accommodations.id', $roomData['accommodation_id'])
+                ->first();
+
+            if (!$accommodation) {
+                \Log::warning('Accommodation not found for pricing', [
+                    'pricing_id' => $pricing->id,
+                    'accommodation_id' => $roomData['accommodation_id'],
+                ]);
+                continue;
+            }
+
+            // Get the room
+            $room = \App\Models\AccommodationRoom::where('id', $roomData['accommodation_room_id'])
+                ->where('accommodation_id', $roomData['accommodation_id'])
+                ->where('is_active', true)
+                ->first();
+
+            if (!$room) {
+                \Log::warning('Room not found or inactive', [
+                    'accommodation_id' => $roomData['accommodation_id'],
+                    'room_id' => $roomData['accommodation_room_id'],
+                ]);
+                continue;
+            }
+
+            // Verify room type matches
+            if ($room->room_type !== $roomData['room_type']) {
+                \Log::warning('Room type mismatch', [
+                    'expected' => $roomData['room_type'],
+                    'actual' => $room->room_type,
+                ]);
+                continue;
+            }
+
+            // Use nights from roomData if provided, otherwise use the pivot value or default
+            $nights = $roomData['nights'] ?? ($accommodation->pivot->nights ?? $defaultNights);
+            
+            $quantity = $roomData['quantity'] ?? 1;
+            $roomPricePerNight = $room->price_per_night;
+            $roomTotalPrice = $roomPricePerNight * $quantity * $nights;
+            $totalPrice += $roomTotalPrice;
+
+            $roomTypeName = $roomTypeNames[$room->room_type] ?? ucfirst($room->room_type);
+
+            $roomsDetails[] = [
+                'accommodation_id' => $accommodation->id,
+                'accommodation_name' => $accommodation->name,
+                'room_id' => $room->id,
+                'room_type' => $room->room_type,
+                'room_type_name' => $roomTypeName,
+                'quantity' => $quantity,
+                'price_per_night' => round($roomPricePerNight, 2),
+                'nights' => $nights,
+                'subtotal' => round($roomTotalPrice, 2),
+                'room_notes' => $roomData['room_notes'] ?? null,
+            ];
+        }
+
+        return [
+            'total' => round($totalPrice, 2),
+            'details' => $roomsDetails,
         ];
     }
 

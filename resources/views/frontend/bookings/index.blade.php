@@ -110,7 +110,7 @@
                                     @if($booking->children > 0), {{ $booking->children }} enfant(s)@endif
                                     @if($booking->infants > 0), {{ $booking->infants }} bébé(s)@endif
                                 </div>
-                                <a href="{{ route('tours.show', $booking->tour->slug) }}" 
+                                <a href="{{ route('tours.show', $booking->tour->url_key) }}" 
                                    class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-300 hover:scale-105"
                                    style="background-color: {{ primary_color() }}; color: white;">
                                     <i class="fas fa-arrow-right mr-2"></i>

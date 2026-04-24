@@ -39,7 +39,7 @@ class TourPromotionController extends Controller
 
         $tour->promotions()->create($validated);
 
-        return redirect()->route('admin.tour-promotions.index', $tour)
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=promotions')
             ->with('success', 'Promotion créée avec succès.');
     }
 
@@ -67,7 +67,7 @@ class TourPromotionController extends Controller
 
         $promotion->update($validated);
 
-        return redirect()->route('admin.tour-promotions.index', $tour)
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=promotions')
             ->with('success', 'Promotion mise à jour avec succès.');
     }
 
@@ -75,7 +75,7 @@ class TourPromotionController extends Controller
     {
         $promotion->delete();
 
-        return redirect()->route('admin.tour-promotions.index', $tour)
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=promotions')
             ->with('success', 'Promotion supprimée avec succès.');
     }
 }

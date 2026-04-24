@@ -50,6 +50,18 @@ class AddonController extends Controller
             'is_active' => $request->has('is_active'),
         ]);
 
+        // Save translations if provided
+        if ($request->has('translations') && is_array($request->translations)) {
+            foreach ($request->translations as $translationData) {
+                if (!empty($translationData['locale']) && !empty($translationData['name'])) {
+                    $addon->translations()->updateOrCreate(
+                        ['locale' => $translationData['locale']],
+                        ['name' => $translationData['name']]
+                    );
+                }
+            }
+        }
+
         // Save price tiers if provided (for per_person addons with tiered pricing)
         if ($request->has('price_tiers') && is_array($request->price_tiers)) {
             foreach ($request->price_tiers as $tier) {
@@ -92,7 +104,7 @@ class AddonController extends Controller
      */
     public function edit(Addon $addon)
     {
-        $addon->load('priceTiers');
+        $addon->load('priceTiers', 'translations');
         return view('admin.addons.edit', compact('addon'));
     }
 
@@ -121,6 +133,18 @@ class AddonController extends Controller
                         'max_people' => $tier['max_people'],
                         'price' => $tier['price'],
                     ]);
+                }
+            }
+        }
+
+        // Save translations if provided
+        if ($request->has('translations') && is_array($request->translations)) {
+            foreach ($request->translations as $translationData) {
+                if (!empty($translationData['locale']) && !empty($translationData['name'])) {
+                    $addon->translations()->updateOrCreate(
+                        ['locale' => $translationData['locale']],
+                        ['name' => $translationData['name']]
+                    );
                 }
             }
         }
@@ -176,12 +200,13 @@ class AddonController extends Controller
             ]
         );
 
-        // Redirect to custom URL if provided, otherwise go back
+        // Redirect to custom URL if provided, otherwise redirect to tour edit with addons tab
         if ($request->has('redirect_to')) {
             return redirect($request->redirect_to)->with('success', 'Addon attached to tour successfully.');
         }
 
-        return back()->with('success', 'Addon attached to tour successfully.');
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=addons')
+            ->with('success', 'Addon attached to tour successfully.');
     }
 
     /**
@@ -191,7 +216,8 @@ class AddonController extends Controller
     {
         $tour->tourAddons()->where('addon_id', $addon->id)->delete();
 
-        return back()->with('success', 'Addon detached from tour successfully.');
+        return redirect()->to(route('admin.tours.edit', $tour) . '?tab=addons')
+            ->with('success', 'Addon detached from tour successfully.');
     }
 }
 

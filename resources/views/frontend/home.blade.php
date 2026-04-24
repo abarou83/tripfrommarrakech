@@ -1,16 +1,16 @@
 <x-app-layout>
-    <x-top-banner :showHero="true" title="Explorez le monde" subtitle="Découvrez des aventures extraordinaires et créez des souvenirs inoubliables" />
+    <x-top-banner :showHero="true" title="{{ __('Explore the world') }}" subtitle="{{ __('Discover extraordinary adventures and create unforgettable memories') }}" />
 
     {{-- Why book with us - 4 feature blocks (Carousel) --}}
     @if($featureBlocks->count() > 0)
-    <section class="section-padding bg-white">
+    <section class="section-padding">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 animate-fade-in-up">
+            <div class="text-center mb-8 animate-fade-in-up">
                 @if($sectionTitle)
                     <h2 class="section-title text-secondary">{{ $sectionTitle }}</h2>
                 @endif
                 @if($sectionDescription)
-                    <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed mt-4">{{ $sectionDescription }}</p>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed mt-3">{{ $sectionDescription }}</p>
                 @endif
             </div>
             
@@ -53,64 +53,150 @@
     </section>
     @endif
     
-    {{-- Popular Cities --}}
-    @if(isset($popularCities) && $popularCities->count() > 0)
-    <section class="section-padding bg-white">
+    {{-- Reviews Section (Google Maps Places API) --}}
+    @if(site_setting('reviews_home_active', true))
+    @php
+        $currentLocale = app()->getLocale();
+        $reviewsTitle = site_setting('reviews_home_title_' . $currentLocale, site_setting('reviews_home_title', __('What our travelers say')));
+        $googleReviews = is_array($googlePlaceData ?? null) ? ($googlePlaceData['reviews'] ?? []) : [];
+        $apiRating = is_array($googlePlaceData ?? null) ? ($googlePlaceData['rating'] ?? null) : null;
+        $apiCount = is_array($googlePlaceData ?? null) ? (int) ($googlePlaceData['user_rating_count'] ?? 0) : 0;
+        $showApiBadge = $apiRating !== null;
+    @endphp
+    <section class="section-padding bg-gray-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12 animate-fade-in-up">
-                <span class="badge-primary mb-4">DISCOVER</span>
-                <h2 class="section-title text-secondary">Popular Cities</h2>
+            <div class="text-center mb-8 animate-fade-in-up">
+                <h2 class="section-title text-secondary mb-3">
+                    {{ $reviewsTitle }}
+                </h2>
             </div>
-            
-            {{-- Swiper Carousel --}}
-            <div class="swiper citiesCarousel relative">
-                <div class="swiper-wrapper">
-                    @foreach($popularCities as $city)
-                        @php
-                            $sampleTour = \App\Models\Tour::where('status','published')
-                                ->where('location', $city->location)
-                                ->with(['primaryImage','images'])
-                                ->first();
-                            $imgPath = $sampleTour && $sampleTour->primaryImage
-                                ? $sampleTour->primaryImage->path
-                                : ($sampleTour && $sampleTour->images->first() ? $sampleTour->images->first()->path : null);
-                        @endphp
-                        <div class="swiper-slide">
-                            <a href="{{ route('tours.index', ['location' => $city->location]) }}" class="group relative rounded-2xl overflow-hidden border border-gray-200 hover:border-primary hover:-translate-y-1 transition transform block card-hover">
-                                <div class="relative h-56">
-                                    @if($imgPath)
-                                        <img src="{{ Storage::url($imgPath) }}" alt="{{ $city->location }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    @else
-                                        <div class="w-full h-full bg-gray-100 flex items-center justify-center">
-                                            <i class="fas fa-city text-gray-300 text-4xl"></i>
-                                        </div>
-                                    @endif
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                                </div>
-                                <div class="absolute inset-0 flex items-end p-4">
-                                    <div>
-                                        <h3 class="text-white text-lg font-bold drop-shadow">{{ $city->location }}</h3>
-                                        <p class="text-white/80 text-xs">{{ $city->tours_count }} tours</p>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-                    @endforeach
+
+            {{-- Badge note Google (API ou saisie manuelle) --}}
+            @if($showApiBadge)
+            <div class="flex flex-wrap items-center justify-center mb-6 gap-3">
+                <img src="https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" alt="Google" class="h-6">
+                @php
+                    $rating = (float) $apiRating;
+                    $fullStars = (int) floor($rating);
+                    $hasHalfStar = ($rating - $fullStars) >= 0.5;
+                @endphp
+                <div class="flex items-center gap-2">
+                    @for($i = 0; $i < $fullStars; $i++)
+                        <i class="fas fa-star text-yellow-400"></i>
+                    @endfor
+                    @if($hasHalfStar)
+                        <i class="fas fa-star-half-alt text-yellow-400"></i>
+                    @endif
+                    @for($i = $fullStars + ($hasHalfStar ? 1 : 0); $i < 5; $i++)
+                        <i class="far fa-star text-gray-300"></i>
+                    @endfor
                 </div>
-                
-                {{-- Navigation --}}
-                <div class="swiper-button-next citiesCarousel-next"></div>
-                <div class="swiper-button-prev citiesCarousel-prev"></div>
-                
-                {{-- Pagination --}}
-                <div class="swiper-pagination citiesCarousel-pagination"></div>
+                <span class="font-bold text-gray-900">{{ number_format($rating, 1) }}</span>
+                @if($apiCount > 0)
+                    <span class="text-gray-400">|</span>
+                    <span class="font-semibold text-gray-900">{{ __(':count Google reviews', ['count' => $apiCount]) }}</span>
+                @endif
+            </div>
+            @elseif(site_setting('reviews_home_google_rating') || site_setting('reviews_home_google_text'))
+            <div class="flex flex-wrap items-center justify-center mb-6 gap-3">
+                <img src="https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" alt="Google" class="h-6">
+                @php
+                    $rating = (float) site_setting('reviews_home_google_rating', '4.9');
+                    $fullStars = (int) floor($rating);
+                    $hasHalfStar = ($rating - $fullStars) >= 0.5;
+                @endphp
+                <div class="flex items-center gap-2">
+                    @for($i = 0; $i < $fullStars; $i++)
+                        <i class="fas fa-star text-yellow-400"></i>
+                    @endfor
+                    @if($hasHalfStar)
+                        <i class="fas fa-star-half-alt text-yellow-400"></i>
+                    @endif
+                    @for($i = $fullStars + ($hasHalfStar ? 1 : 0); $i < 5; $i++)
+                        <i class="far fa-star text-gray-300"></i>
+                    @endfor
+                </div>
+                <span class="font-bold text-gray-900">{{ number_format($rating, 1) }}</span>
+                @if(site_setting('reviews_home_google_text'))
+                    <span class="text-gray-400">|</span>
+                    <span class="font-semibold text-gray-900">{{ site_setting('reviews_home_google_text') }}</span>
+                @endif
+            </div>
+            @endif
+
+            <div class="min-h-[200px] flex items-center justify-center">
+                @if(is_array($googlePlaceData))
+                    @php
+                        $gReviewSummary = $googlePlaceData['review_summary'] ?? null;
+                    @endphp
+                    <div class="w-full max-w-6xl mx-auto">
+                        @if(!empty($gReviewSummary['text']))
+                        <div class="max-w-3xl mx-auto mb-8 p-5 bg-white border border-gray-200 rounded-xl shadow-sm">
+                            <p class="text-sm font-semibold text-gray-900 mb-2">{{ __('Summary based on traveler reviews') }}</p>
+                            <p class="text-gray-700 text-sm leading-relaxed break-words [overflow-wrap:anywhere]">{{ $gReviewSummary['text'] }}</p>
+                            @if(!empty($gReviewSummary['disclosure_text']))
+                                <p class="text-xs text-gray-500 mt-3">{{ $gReviewSummary['disclosure_text'] }}</p>
+                            @endif
+                        </div>
+                        @endif
+
+                        @if(count($googleReviews) > 0)
+                        <div class="swiper googleReviewsHomeCarousel pb-12">
+                            <div class="swiper-wrapper">
+                                @foreach($googleReviews as $gr)
+                                    <div class="swiper-slide h-auto">
+                                        <article class="p-5 bg-white h-full min-h-[260px] flex flex-col rounded-xl border border-gray-200 shadow-sm">
+                                            <div class="flex items-start gap-3 mb-3 flex-shrink-0">
+                                                @if(!empty($gr['photo_uri']))
+                                                    <img src="{{ $gr['photo_uri'] }}" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0" width="40" height="40" loading="lazy" referrerpolicy="no-referrer">
+                                                @else
+                                                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 text-gray-600 text-sm font-bold" aria-hidden="true">{{ strtoupper(mb_substr($gr['author'] ?: '?', 0, 1)) }}</div>
+                                                @endif
+                                                <div class="min-w-0 flex-1">
+                                                    @if(!empty($gr['author_uri']))
+                                                        <a href="{{ $gr['author_uri'] }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-gray-900 text-sm hover:underline truncate block">{{ $gr['author'] ?: 'Google' }}</a>
+                                                    @else
+                                                        <p class="font-semibold text-gray-900 text-sm truncate">{{ $gr['author'] ?: 'Google' }}</p>
+                                                    @endif
+                                                    @if(!empty($gr['time_label']))
+                                                        <p class="text-xs text-gray-500">{{ $gr['time_label'] }}</p>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="flex gap-0.5 mb-2 flex-shrink-0">
+                                                @for($s = 1; $s <= 5; $s++)
+                                                    <i class="fas fa-star text-sm {{ $s <= ($gr['rating'] ?? 0) ? 'text-yellow-400' : 'text-gray-200' }}"></i>
+                                                @endfor
+                                            </div>
+                                            @if(!empty($gr['text']))
+                                                <div class="flex-1 min-h-0 min-w-0 mt-1">
+                                                    <p class="text-gray-700 text-sm leading-relaxed break-words [overflow-wrap:anywhere] max-h-72 sm:max-h-80 overflow-y-auto overscroll-y-contain pr-1">{{ $gr['text'] }}</p>
+                                                </div>
+                                            @endif
+                                        </article>
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div class="swiper-pagination googleReviewsHome-pagination !relative !bottom-0 mt-4"></div>
+                        </div>
+                        @endif
+
+                        @if(count($googleReviews) === 0 && empty($gReviewSummary['text']))
+                            <p class="text-gray-600 mb-4 text-center px-4">{{ __('No recent Google reviews to display yet.') }}</p>
+                        @endif
+                    </div>
+                @else
+                    <div class="w-full max-w-2xl mx-auto text-center px-4">
+                        <p class="text-gray-600 mb-4">{{ __('Google reviews are temporarily unavailable. Check your Place ID and API key (Places API New).') }}</p>
+                    </div>
+                @endif
             </div>
         </div>
     </section>
     @endif
 
     {{-- Free cancellation section (enhanced) --}}
-    <section class="section-padding bg-white">
+    <section class="section-padding">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-green-50 rounded-xl p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row items-start gap-3 sm:gap-4 md:gap-5 animate-fade-in-up border border-green-100">
                 {{-- Shield Icon --}}
@@ -125,10 +211,10 @@
                 {{-- Text Content --}}
                 <div class="flex-1 text-center sm:text-left">
                     <h3 class="text-xl sm:text-lg md:text-xl font-bold text-green-800 mb-2 sm:mb-2">
-                        FREE Cancellation 24H
+                        {{ __('FREE Cancellation 24H') }}
                     </h3>
                     <p class="text-base sm:text-sm md:text-base text-green-700 leading-relaxed">
-                        Book today, lock the price. You can cancel for free within the <strong>{{ date('d M Y', strtotime('+30 days')) }}</strong> and get a full refund.
+                        {{ __('Book today, lock the price. You can cancel for free within the next 24 hours if your plans change.') }}
                     </p>
                 </div>
             </div>
@@ -137,17 +223,14 @@
 
     {{-- TOURS POPULAIRES --}}
     @if($tours->count() > 0)
-    <section id="tours" class="section-padding bg-gradient-to-b from-white to-gray-50">
+    <section id="tours" class="section-padding">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 animate-fade-in-up">
-                <span class="badge-primary mb-4">
-                    TOURS POPULAIRES
-                </span>
-                <h2 class="section-title text-secondary mb-4">
-                    Nos meilleures expériences
+            <div class="text-center mb-8 animate-fade-in-up">
+                <h2 class="section-title text-secondary mb-3">
+                    {{ __('Our best experiences') }}
                 </h2>
                 <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                    Découvrez les tours les plus appréciés par nos voyageurs
+                    {{ __('Discover the most appreciated tours by our travelers') }}
                 </p>
             </div>
 
@@ -156,7 +239,7 @@
                 <div class="swiper-wrapper">
                 @foreach($tours->take(6) as $tour)
                 <div class="swiper-slide">
-                <a href="{{ route('tours.show', $tour->slug) }}" class="card-hover group bg-white rounded-2xl overflow-hidden block cursor-pointer">
+                <a href="{{ route('tours.show', $tour->url_key) }}" class="card-hover group bg-white rounded-2xl overflow-hidden block cursor-pointer">
                     {{-- Image --}}
                     <div class="relative h-72 overflow-hidden">
                         @if($tour->images && $tour->images->where('is_primary', true)->first())
@@ -223,9 +306,9 @@
                                     @else
                                         <span class="text-3xl font-bold text-primary">{{ $fmtMin }}</span>
                                     @endif
-                                    <span class="text-gray-500 text-sm block mt-1">par personne</span>
+                                    <span class="text-gray-500 text-sm block mt-1">{{ __('per person') }}</span>
                                 @else
-                                    <span class="text-gray-500 text-sm block mt-1">Tarif indisponible</span>
+                                    <span class="text-gray-500 text-sm block mt-1">{{ __('Price unavailable') }}</span>
                                 @endif
                             </div>
                         </div>
@@ -233,7 +316,7 @@
                         {{-- Bouton --}}
                         <div class="btn-modern block w-full text-center">
                             <i class="fas fa-arrow-right mr-2"></i>
-                            Voir les détails
+                            {{ __('View details') }}
                         </div>
                     </div>
                 </a>
@@ -251,10 +334,10 @@
             <div class="swiper-pagination toursCarousel-pagination" style="position: relative; z-index: 10; margin-top: 2rem;"></div>
 
             {{-- Voir tous --}}
-            <div class="text-center mt-16">
+            <div class="text-center mt-8">
                 <a href="{{ route('tours.index') }}" 
                    class="btn-modern inline-flex items-center">
-                    Voir tous les tours
+                    {{ __('View all tours') }}
                     <i class="fas fa-arrow-right ml-3"></i>
                 </a>
             </div>
@@ -267,17 +350,14 @@
         $faqs = \App\Models\FAQ::active()->ordered()->with('translations')->take(6)->get();
     @endphp
     @if($faqs->count() > 0)
-    <section class="section-padding bg-white">
+    <section class="section-padding">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16 animate-fade-in-up">
-                <span class="badge-primary mb-4">
-                    QUESTIONS FRÉQUENTES
-                </span>
-                <h2 class="section-title text-secondary mb-4">
-                    Vous avez des questions ?
+            <div class="text-center mb-8 animate-fade-in-up">
+                <h2 class="section-title text-secondary mb-3">
+                    {{ __('Have questions?') }}
                 </h2>
                 <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                    Trouvez les réponses aux questions les plus fréquemment posées
+                    {{ __('Find answers to the most frequently asked questions') }}
                 </p>
             </div>
 
@@ -308,15 +388,14 @@
 
     {{-- Keywords/Tags Section --}}
     @if(isset($popularKeywords) && $popularKeywords->count() > 0)
-    <section class="section-padding bg-white">
+    <section class="section-padding">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12 animate-fade-in-up">
-                <span class="badge-primary mb-4">EXPLORE</span>
-                <h2 class="text-2xl md:text-3xl font-bold text-secondary mb-4">
-                    Popular Keywords & Tags
+            <div class="text-center mb-8 animate-fade-in-up">
+                <h2 class="text-2xl md:text-3xl font-bold text-secondary mb-3">
+                    {{ __('Popular Keywords & Tags') }}
                 </h2>
                 <p class="text-gray-600 max-w-2xl mx-auto">
-                    Click on any keyword to discover related tours and activities
+                    {{ __('Click on any keyword to discover related tours and activities') }}
                 </p>
             </div>
 
@@ -351,10 +430,10 @@
             </div>
 
             {{-- View All Keywords Link --}}
-            <div class="text-center mt-12">
+            <div class="text-center mt-6">
                 <a href="{{ route('tours.index') }}" 
                    class="inline-flex items-center text-primary hover:text-primary/80 font-semibold transition">
-                    <span>View All Tours</span>
+                    <span>{{ __('View All Tours') }}</span>
                     <i class="fas fa-arrow-right ml-2"></i>
                 </a>
             </div>
@@ -401,7 +480,6 @@
                 
                 // Helper function to check if loop can be enabled
                 function canEnableLoop(slidesCount, slidesPerView) {
-                    // Swiper needs at least 2x slidesPerView for loop to work properly
                     return slidesCount >= slidesPerView * 2;
                 }
                 
@@ -412,64 +490,15 @@
                     slidesPerView: isMobile ? 1.15 : 3,
                     spaceBetween: 20,
                     loop: false,
-                    autoplay: {
-                        delay: 3000,
-                        disableOnInteraction: false,
-                    },
-                    pagination: {
-                        el: '.toursCarousel-pagination',
-                        clickable: true,
-                    },
-                    navigation: {
-                        nextEl: '.toursCarousel .swiper-button-next',
-                        prevEl: '.toursCarousel .swiper-button-prev',
-                    },
+                    autoplay: { delay: 3000, disableOnInteraction: false },
+                    pagination: { el: '.toursCarousel-pagination', clickable: true },
+                    navigation: { nextEl: '.toursCarousel .swiper-button-next', prevEl: '.toursCarousel .swiper-button-prev' },
                     breakpoints: {
-                        640: {
-                            slidesPerView: 2,
-                            spaceBetween: 20,
-                            loop: canEnableLoop(toursSlidesCount, 2),
-                        },
-                        1024: {
-                            slidesPerView: 3,
-                            spaceBetween: 30,
-                            loop: canEnableLoop(toursSlidesCount, 3),
-                        },
+                        640: { slidesPerView: 2, spaceBetween: 20, loop: canEnableLoop(toursSlidesCount, 2) },
+                        1024: { slidesPerView: 3, spaceBetween: 30, loop: canEnableLoop(toursSlidesCount, 3) },
                     },
                 });
                 
-                // Cities Carousel
-                const citiesCarouselEl = document.querySelector('.citiesCarousel');
-                const citiesSlidesCount = citiesCarouselEl ? citiesCarouselEl.querySelectorAll('.swiper-slide').length : 0;
-                const citiesSwiper = new Swiper('.citiesCarousel', {
-                    slidesPerView: isMobile ? 1.15 : 4,
-                    spaceBetween: 20,
-                    loop: false,
-                    autoplay: {
-                        delay: 3000,
-                        disableOnInteraction: false,
-                    },
-                    pagination: {
-                        el: '.citiesCarousel-pagination',
-                        clickable: true,
-                    },
-                    navigation: {
-                        nextEl: '.citiesCarousel-next',
-                        prevEl: '.citiesCarousel-prev',
-                    },
-                    breakpoints: {
-                        640: {
-                            slidesPerView: 2,
-                            spaceBetween: 20,
-                            loop: canEnableLoop(citiesSlidesCount, 2),
-                        },
-                        1024: {
-                            slidesPerView: 4,
-                            spaceBetween: 30,
-                            loop: canEnableLoop(citiesSlidesCount, 4),
-                        },
-                    },
-                });
                 
                 // Feature Blocks Carousel
                 const featureBlocksCarouselEl = document.querySelector('.featureBlocksCarousel');
@@ -478,27 +507,29 @@
                     slidesPerView: 1,
                     spaceBetween: 20,
                     loop: canEnableLoop(featureBlocksSlidesCount, 1),
-                    autoplay: {
-                        delay: 4000,
-                        disableOnInteraction: false,
-                    },
-                    pagination: {
-                        el: '.featureBlocksCarousel-pagination',
-                        clickable: true,
-                    },
+                    autoplay: { delay: 4000, disableOnInteraction: false },
+                    pagination: { el: '.featureBlocksCarousel-pagination', clickable: true },
                     breakpoints: {
-                        640: {
-                            slidesPerView: 2,
-                            spaceBetween: 20,
-                            loop: canEnableLoop(featureBlocksSlidesCount, 2),
-                        },
-                        1024: {
-                            slidesPerView: 4,
-                            spaceBetween: 20,
-                            loop: canEnableLoop(featureBlocksSlidesCount, 4),
-                        },
+                        640: { slidesPerView: 2, spaceBetween: 20, loop: canEnableLoop(featureBlocksSlidesCount, 2) },
+                        1024: { slidesPerView: 4, spaceBetween: 20, loop: canEnableLoop(featureBlocksSlidesCount, 4) },
                     },
                 });
+
+                const googleReviewsEl = document.querySelector('.googleReviewsHomeCarousel');
+                if (googleReviewsEl) {
+                    const googleReviewsCount = googleReviewsEl.querySelectorAll('.swiper-slide').length;
+                    new Swiper('.googleReviewsHomeCarousel', {
+                        slidesPerView: 1,
+                        spaceBetween: 20,
+                        loop: canEnableLoop(googleReviewsCount, 1),
+                        autoplay: { delay: 5000, disableOnInteraction: false },
+                        pagination: { el: '.googleReviewsHome-pagination', clickable: true },
+                        breakpoints: {
+                            640: { slidesPerView: Math.min(2, googleReviewsCount) || 1, spaceBetween: 20, loop: canEnableLoop(googleReviewsCount, 2) },
+                            1024: { slidesPerView: Math.min(3, googleReviewsCount) || 1, spaceBetween: 24, loop: canEnableLoop(googleReviewsCount, 3) },
+                        },
+                    });
+                }
             }
         });
     </script>
@@ -506,16 +537,13 @@
     {{-- Style pour afficher un aperçu du slide suivant sur mobile --}}
     <style>
         @media (max-width: 639px) {
-            .toursCarousel .swiper-wrapper,
-            .citiesCarousel .swiper-wrapper {
+            .toursCarousel .swiper-wrapper {
                 padding-bottom: 20px;
             }
-            .toursCarousel .swiper-slide:not(.swiper-slide-active),
-            .citiesCarousel .swiper-slide:not(.swiper-slide-active) {
+            .toursCarousel .swiper-slide:not(.swiper-slide-active) {
                 opacity: 0.7;
             }
-            .toursCarousel .swiper-slide-active,
-            .citiesCarousel .swiper-slide-active {
+            .toursCarousel .swiper-slide-active {
                 opacity: 1;
             }
         }

@@ -126,9 +126,13 @@ class TourPricingAddonsController extends Controller
                 }
             }
             
+            // Get translated name
+            $translation = $addon->translate();
+            $translatedName = $translation ? $translation->name : $addon->name;
+            
             return [
                 'id' => $addon->id,
-                'name' => $addon->name,
+                'name' => $translatedName,
                 'pricing_type' => $addon->pricing_type,
                 'base_price' => (float) $addon->base_price,
                 // Display price (0 if included, otherwise override_price or tier price matching participants or base_price)

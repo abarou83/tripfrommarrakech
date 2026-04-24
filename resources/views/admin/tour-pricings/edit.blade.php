@@ -64,10 +64,15 @@
             </div>
         </div>
 
+        @php
+            $availableLocales = \App\Models\Language::active()->pluck('code')->toArray();
+            $localesInfo = \App\Helpers\LanguageHelper::getAvailableLocales();
+        @endphp
+
         <div class="space-y-6">
             <div>
                 <label for="title" class="block text-sm font-semibold text-gray-700 mb-2">
-                    <i class="fas fa-heading mr-2 text-gray-500"></i>Titre
+                    <i class="fas fa-heading mr-2 text-gray-500"></i>Titre (par défaut)
                 </label>
                 <input type="text" 
                        name="title" 
@@ -77,6 +82,46 @@
                        class="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-500 focus:ring-2 focus:ring-gray-500 transition-all py-2.5 px-4">
                 <p class="mt-1 text-xs text-gray-500">Donnez un titre à ce tarif pour le distinguer des autres tarifs du même type</p>
             </div>
+
+            {{-- Translation Tabs --}}
+            @if(count($availableLocales) > 0)
+            <div x-data="{ activeLocaleTab: '{{ $availableLocales[0] ?? 'fr' }}' }">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fas fa-language mr-2 text-gray-500"></i>Traductions du titre
+                </label>
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <div class="flex space-x-0 bg-gray-50 border-b border-gray-200">
+                        @foreach($availableLocales as $locale)
+                            @php $localeInfo = $localesInfo[$locale] ?? ['name' => $locale, 'flag' => '🌍', 'native' => $locale]; @endphp
+                            <button type="button"
+                                @click="activeLocaleTab = '{{ $locale }}'"
+                                :class="activeLocaleTab === '{{ $locale }}' ? 'border-b-2 border-indigo-500 text-indigo-600 bg-white' : 'text-gray-500 hover:text-gray-700'"
+                                class="inline-flex items-center px-4 py-2 text-sm font-medium transition-colors">
+                                <span class="mr-1.5"><span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis" style="font-size: 1rem;"></span></span>
+                                <span>{{ strtoupper($locale) }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                    <div class="p-4">
+                        @foreach($availableLocales as $locale)
+                            @php
+                                $localeInfo = $localesInfo[$locale] ?? ['name' => $locale, 'flag' => '🌍', 'native' => $locale];
+                                $existingTranslation = $pricing->translations->where('locale', $locale)->first();
+                            @endphp
+                            <div x-show="activeLocaleTab === '{{ $locale }}'" x-transition>
+                                <input type="hidden" name="translations[{{ $loop->index }}][locale]" value="{{ $locale }}">
+                                <input type="text" 
+                                       name="translations[{{ $loop->index }}][title]"
+                                       value="{{ old("translations.{$loop->index}.title", $existingTranslation->title ?? $pricing->title) }}"
+                                       placeholder="Titre en {{ strtolower($localeInfo['native']) }}"
+                                       class="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-500 focus:ring-2 focus:ring-gray-500 transition-all py-2.5 px-4">
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <p class="mt-1 text-xs text-gray-500">Saisissez le titre traduit dans chaque langue</p>
+            </div>
+            @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -299,6 +344,93 @@
     </div>
 
     <!-- Add-ons Section -->
+    <!-- Accommodations Section -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center">
+                <div class="bg-gray-100 rounded-lg p-3 mr-4">
+                    <i class="fas fa-hotel text-gray-600 text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">Hébergements</h2>
+                    <p class="text-sm text-gray-500">Gérez les hébergements disponibles pour cette formule</p>
+                </div>
+            </div>
+            <a href="{{ route('admin.tour-pricings.accommodations', $pricing) }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all font-semibold">
+                <i class="fas fa-hotel mr-2"></i>Gérer les Hébergements
+            </a>
+        </div>
+        
+        @if($pricing->accommodations && $pricing->accommodations->count() > 0)
+            <div class="space-y-3 mt-4">
+                @foreach($pricing->accommodations as $accommodation)
+                    <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <h4 class="font-semibold text-gray-900">{{ $accommodation->name }}</h4>
+                                    @if($accommodation->stars)
+                                        <div class="flex items-center">
+                                            @for($i = 0; $i < $accommodation->stars; $i++)
+                                                <i class="fas fa-star text-yellow-400 text-xs"></i>
+                                            @endfor
+                                        </div>
+                                    @endif
+                                    @if($accommodation->pivot->is_optional)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                                            Optionnel
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                                            Inclus
+                                        </span>
+                                    @endif
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
+                                        {{ $accommodation->pivot->nights ?? 1 }} nuit(s)
+                                    </span>
+                                </div>
+                                @if($accommodation->location)
+                                    <p class="text-sm text-gray-600 mb-2">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>{{ $accommodation->location }}
+                                    </p>
+                                @endif
+                                
+                                <!-- Types de chambres disponibles -->
+                                @if($accommodation->activeRooms && $accommodation->activeRooms->count() > 0)
+                                    <div class="mt-3 pt-3 border-t border-gray-200">
+                                        <p class="text-xs font-semibold text-gray-700 uppercase mb-2">Chambres disponibles:</p>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                            @foreach($accommodation->activeRooms as $room)
+                                                <div class="flex items-center justify-between bg-white rounded-lg px-3 py-2 border border-gray-200">
+                                                    <span class="text-sm text-gray-700">{{ $room->room_type_name }}</span>
+                                                    <span class="text-sm font-semibold text-blue-600">{{ number_format($room->price_per_night, 2) }}€/nuit</span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="ml-4 flex-shrink-0">
+                                <button type="button" 
+                                        onclick="detachAccommodation({{ $pricing->id }}, {{ $accommodation->id }}, '{{ $accommodation->name }}')"
+                                        class="text-red-500 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors" 
+                                        title="Détacher l'hébergement">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="text-sm text-gray-500 bg-gray-50 rounded-lg p-4 text-center">
+                <i class="fas fa-info-circle mr-2"></i>Aucun hébergement associé à cette formule. 
+                <a href="{{ route('admin.tour-pricings.accommodations', $pricing) }}" class="text-blue-600 hover:underline ml-1">Cliquez ici pour en ajouter</a>
+            </div>
+        @endif
+    </div>
+
+    <!-- Addons Section -->
     <div id="addons-section" class="mb-6" x-data="addonsManager()">
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <div class="flex items-center justify-between mb-6">
@@ -649,4 +781,28 @@ document.addEventListener('DOMContentLoaded', function() {
 <style>
 [x-cloak] { display: none !important; }
 </style>
+
+<!-- Formulaires de suppression d'hébergements (en dehors du formulaire principal) -->
+@if($pricing->accommodations && $pricing->accommodations->count() > 0)
+    @foreach($pricing->accommodations as $accommodation)
+        <form id="detach-accommodation-{{ $accommodation->id }}" 
+              action="{{ route('admin.tour-pricings.accommodations.detach', ['tourPricing' => $pricing->id, 'accommodation' => $accommodation->id]) }}" 
+              method="POST" 
+              style="display: none;">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endforeach
+@endif
+
+<script>
+function detachAccommodation(pricingId, accommodationId, accommodationName) {
+    if (confirm('Êtes-vous sûr de vouloir détacher l\'hébergement "' + accommodationName + '" de cette formule ?')) {
+        const form = document.getElementById('detach-accommodation-' + accommodationId);
+        if (form) {
+            form.submit();
+        }
+    }
+}
+</script>
 @endsection

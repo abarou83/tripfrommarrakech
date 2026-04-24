@@ -67,6 +67,7 @@
                    value="{{ old('phone', $user->phone ?? '') }}" 
                    autocomplete="tel"
                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary focus:outline-none">
+            <input type="hidden" name="phone_country_code" id="phone_country_code" value="">
             @error('phone')
                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
             @enderror

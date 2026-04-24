@@ -83,20 +83,12 @@ class MenuItem extends Model
         switch ($this->link_type) {
             case 'category':
                 if ($this->category) {
-                    return route('tours.index', ['category' => $this->category->slug]);
+                    return route('category.show', $this->category->url_key);
                 }
                 return '#';
             case 'page':
                 if ($this->page) {
-                    $locale = app()->getLocale();
-                    $translation = $this->page->translations()->where('locale', $locale)->first();
-                    if (!$translation) {
-                        $defaultLocale = config('app.fallback_locale', 'fr');
-                        $translation = $this->page->translations()->where('locale', $defaultLocale)->first();
-                    }
-                    if ($translation && $translation->slug) {
-                        return route('pages.show', $translation->slug);
-                    }
+                    return route('pages.show', $this->page->url_key);
                 }
                 return '#';
             case 'external':

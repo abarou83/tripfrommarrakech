@@ -20,7 +20,7 @@
     <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6">
         <div class="text-center py-8">
             <i class="fas fa-exclamation-triangle text-yellow-500 text-4xl mb-4"></i>
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Tarifs non configurés</h3>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">{{ __('Pricing not configured') }}</h3>
         </div>
     </div>
 @else
@@ -32,7 +32,7 @@
     <div class="mb-6 pb-6 border-b border-gray-200">
         <div class="flex items-baseline justify-between mb-2">
             <div>
-                <div class="text-sm text-gray-500 mb-1">À partir de</div>
+                <div class="text-sm text-gray-500 mb-1">{{ __('From') }}</div>
                 <div class="text-3xl font-bold text-gray-900" x-show="!loading && priceData">
                     <span x-text="priceData ? formatPrice(priceData.base_price) : '...'"></span>
                 </div>
@@ -40,10 +40,10 @@
                     <i class="fas fa-spinner fa-spin text-primary"></i>
                 </div>
                 <div class="text-sm text-gray-500 mt-1" x-show="priceData && pricingMode === 'group'">
-                    par personne
+                    {{ __('per person') }}
                 </div>
                 <div class="text-sm text-gray-500 mt-1" x-show="priceData && pricingMode === 'private'">
-                    par groupe
+                    {{ __('per group') }}
                 </div>
             </div>
         </div>
@@ -59,7 +59,7 @@
 
     <!-- Pricing Mode Selector -->
     <div class="mb-6">
-        <label class="block text-sm font-semibold text-gray-700 mb-3">Type de Réservation</label>
+        <label class="block text-sm font-semibold text-gray-700 mb-3">{{ __('Booking Type') }}</label>
         <div class="grid grid-cols-2 gap-3">
             <label class="flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-all"
                    :style="pricingMode === 'group' ? 'border-color: {{ $primaryColor }}; background-color: {{ $primaryColor }}20;' : 'border-color: #e5e7eb;'"
@@ -74,8 +74,8 @@
                     <i class="fas fa-users text-lg mb-1 block" 
                        :style="pricingMode === 'group' ? 'color: {{ $primaryColor }};' : 'color: #9ca3af;'"></i>
                     <span class="text-sm font-medium" 
-                          :style="pricingMode === 'group' ? 'color: {{ $primaryColor }};' : 'color: #4b5563;'">Groupe</span>
-                    <div class="text-xs text-gray-500 mt-0.5">Par personne</div>
+                          :style="pricingMode === 'group' ? 'color: {{ $primaryColor }};' : 'color: #4b5563;'">{{ __('Group') }}</span>
+                    <div class="text-xs text-gray-500 mt-0.5">{{ __('Per person') }}</div>
                 </div>
             </label>
             <label class="flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-all"
@@ -91,8 +91,8 @@
                     <i class="fas fa-user-lock text-lg mb-1 block" 
                        :style="pricingMode === 'private' ? 'color: {{ $primaryColor }};' : 'color: #9ca3af;'"></i>
                     <span class="text-sm font-medium" 
-                          :style="pricingMode === 'private' ? 'color: {{ $primaryColor }};' : 'color: #4b5563;'">Privé</span>
-                    <div class="text-xs text-gray-500 mt-0.5">Par groupe</div>
+                          :style="pricingMode === 'private' ? 'color: {{ $primaryColor }};' : 'color: #4b5563;'">{{ __('Private') }}</span>
+                    <div class="text-xs text-gray-500 mt-0.5">{{ __('Per group') }}</div>
                 </div>
             </label>
         </div>
@@ -101,13 +101,13 @@
     <!-- Date Picker Button (Opens Modal) -->
     <div class="mb-6 relative">
         <label class="block text-sm font-semibold text-gray-700 mb-2">
-            <i class="fas fa-calendar-alt mr-2" style="color: {{ $primaryColor }};"></i>Date de départ *
+            <i class="fas fa-calendar-alt mr-2" style="color: {{ $primaryColor }};"></i>{{ __('Departure date') }} *
         </label>
         <button type="button" 
                 @click="showDateModal = !showDateModal"
                 class="w-full flex items-center justify-between p-4 border-2 border-gray-300 rounded-lg hover:border-gray-400 transition-all bg-white text-left">
             <div class="flex-1">
-                <div class="text-sm font-semibold text-gray-900" x-text="selectedDate ? formatDate(selectedDate) : 'Sélectionner une date'"></div>
+                <div class="text-sm font-semibold text-gray-900" x-text="selectedDate ? formatDate(selectedDate) : @js(__('Select a date'))"></div>
                 <div class="text-xs text-gray-500 mt-1" x-show="selectedDate" x-text="getDateDayName(selectedDate)"></div>
             </div>
             <i class="fas fa-calendar-alt text-gray-400"></i>
@@ -122,6 +122,7 @@
              x-cloak
              @click.away="showDateModal = false"
              @keydown.escape.window="showDateModal = false"
+             @click.stop
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
@@ -132,7 +133,7 @@
              style="display: none;">
             
             <!-- Calendar Content -->
-            <div class="p-4">
+            <div class="p-4" @click.stop>
                 <!-- Month Navigation -->
                 <div class="flex items-center justify-between mb-4">
                     <button type="button" 
@@ -150,7 +151,7 @@
 
                 <!-- Day Names -->
                 <div class="grid grid-cols-7 gap-1 mb-2">
-                    <template x-for="day in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="day">
+                    <template x-for="day in [@js(__('Mon')), @js(__('Tue')), @js(__('Wed')), @js(__('Thu')), @js(__('Fri')), @js(__('Sat')), @js(__('Sun'))]" :key="day">
                         <div class="text-center text-xs font-semibold text-gray-600 py-1" x-text="day"></div>
                     </template>
                 </div>
@@ -158,19 +159,25 @@
                 <!-- Calendar Days -->
                 <div class="grid grid-cols-7 gap-1">
                     <template x-for="day in calendarDays" :key="day.date">
-                        <button type="button"
-                                @click="selectDate(day.date); showDateModal = false; onDateChange();"
-                                :disabled="day.disabled || day.isOtherMonth"
-                                class="aspect-square p-1.5 rounded-lg text-xs font-medium transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                        <div 
+                                :data-date="day.date"
+                                :data-disabled="day.disabled"
+                                :data-other-month="day.isOtherMonth"
+                                @click.stop="handleDateClick(day)"
+                                @mousedown.stop
+                                class="aspect-square p-1.5 rounded-lg text-xs font-medium transition-all select-none calendar-day"
                                 :class="{
-                                    'bg-gray-100 text-gray-400': day.isOtherMonth,
+                                    'opacity-30 cursor-not-allowed': day.disabled,
+                                    'pointer-events-none': day.disabled,
+                                    'cursor-pointer': !day.disabled,
+                                    'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 active:bg-gray-300': day.isOtherMonth && !day.disabled && !day.isSelected,
                                     'hover:bg-gray-100 text-gray-600': !day.isSelected && !day.disabled && !day.isOtherMonth,
-                                    'bg-gray-200 text-gray-500': day.disabled && !day.isOtherMonth,
+                                    'bg-gray-200 text-gray-500': day.disabled,
                                     'bg-white text-gray-900 border-2': day.isToday && !day.isSelected && !day.disabled && !day.isOtherMonth
                                 }"
-                                :style="day.isSelected ? 'background-color: {{ $primaryColor }}; color: white;' : ''">
+                                :style="day.isSelected ? 'background-color: {{ $primaryColor }}; color: white;' : (day.isOtherMonth && !day.disabled ? 'color: #4b5563; cursor: pointer !important; pointer-events: auto !important;' : '')">
                             <span x-text="day.day"></span>
-                        </button>
+                        </div>
                     </template>
                 </div>
             </div>
@@ -180,7 +187,7 @@
     <!-- Departure Time Selector -->
     <div class="mb-6" x-show="selectedDate && departureTimes.length > 0">
         <label for="departure_time" class="block text-sm font-semibold text-gray-700 mb-2">
-            <i class="fas fa-clock mr-2" style="color: {{ $primaryColor }};"></i>Heure de départ *
+            <i class="fas fa-clock mr-2" style="color: {{ $primaryColor }};"></i>{{ __('Departure time') }} *
         </label>
         <select id="departure_time" 
                 x-model="selectedTime"
@@ -188,23 +195,23 @@
                 class="w-full border-gray-300 rounded-lg shadow-sm transition-all py-2.5 px-4"
                 style="focus:border-color: {{ $primaryColor }};"
                 required>
-            <option value="">Sélectionnez une heure</option>
+            <option value="">@js(__('Select a time'))</option>
             <template x-for="time in departureTimes" :key="time.id">
                 <option :value="time.id" 
                         :disabled="!time.is_available"
-                        x-text="time.time + (time.is_available ? ' (' + time.available + ' places)' : ' - Complet')">
+                        x-text="time.time + (time.is_available ? ' (' + time.available + ' ' + @js(__('spots')) + ')' : ' - ' + @js(__('Full')))">
                 </option>
             </template>
         </select>
         <p class="text-xs text-gray-500 mt-1" x-show="departureTimes.length === 0 && selectedDate">
-            Aucune heure disponible pour cette date
+            {{ __('No time available for this date') }}
         </p>
     </div>
 
     <!-- Participants Selector Button (Opens Modal) -->
     <div x-show="pricingMode === 'group'" class="mb-6 relative">
         <label class="block text-sm font-semibold text-gray-700 mb-2">
-            <i class="fas fa-users mr-2" style="color: {{ $primaryColor }};"></i>Participants *
+            <i class="fas fa-users mr-2" style="color: {{ $primaryColor }};"></i>{{ __('Participants') }} *
         </label>
         <button type="button" 
                 @click="showParticipantsModal = !showParticipantsModal"
@@ -235,8 +242,8 @@
                 <!-- Adults -->
                 <div class="flex items-center justify-between py-4 border-b border-gray-200">
                     <div class="flex-1">
-                        <div class="font-semibold text-gray-900 text-sm">Adultes</div>
-                        <div class="text-xs text-gray-500">13 ans et plus</div>
+                        <div class="font-semibold text-gray-900 text-sm">{{ __('Adults') }}</div>
+                        <div class="text-xs text-gray-500">{{ __('13 years and older') }}</div>
                     </div>
                     <div class="flex items-center space-x-3">
                         <button type="button" 
@@ -259,8 +266,8 @@
                 <!-- Children -->
                 <div class="flex items-center justify-between py-4 border-b border-gray-200">
                     <div class="flex-1">
-                        <div class="font-semibold text-gray-900 text-sm">Enfants</div>
-                        <div class="text-xs text-gray-500">2 à 12 ans</div>
+                        <div class="font-semibold text-gray-900 text-sm">{{ __('Children') }}</div>
+                        <div class="text-xs text-gray-500">{{ __('2 to 12 years') }}</div>
                     </div>
                     <div class="flex items-center space-x-3">
                         <button type="button" 
@@ -283,8 +290,8 @@
                 <!-- Infants -->
                 <div class="flex items-center justify-between py-4">
                     <div class="flex-1">
-                        <div class="font-semibold text-gray-900 text-sm">Bébés</div>
-                        <div class="text-xs text-gray-500">Moins de 2 ans</div>
+                        <div class="font-semibold text-gray-900 text-sm">{{ __('Babies') }}</div>
+                        <div class="text-xs text-gray-500">{{ __('Under 2 years') }}</div>
                     </div>
                     <div class="flex items-center space-x-3">
                         <button type="button" 
@@ -307,23 +314,23 @@
                 <!-- Price Breakdown (if children or infants) -->
                 <div x-show="(children > 0 || infants > 0) && priceData && priceData.base_breakdown" 
                      class="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                    <div class="text-xs font-semibold text-gray-700 mb-2">Détail du prix :</div>
+                    <div class="text-xs font-semibold text-gray-700 mb-2">{{ __('Price detail:') }}</div>
                     <div class="space-y-1 text-xs">
                         <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.adults && priceData.base_breakdown.adults.quantity > 0">
                             <div class="flex justify-between text-gray-700">
-                                <span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.adults ? priceData.base_breakdown.adults.quantity + ' Adulte(s)' : ''"></span>
+                                <span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.adults ? priceData.base_breakdown.adults.quantity + ' ' + @js(__('Adult(s)')) : ''"></span>
                                 <span class="font-semibold" x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.adults ? formatPrice(priceData.base_breakdown.adults.total) : ''"></span>
                             </div>
                         </template>
                         <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.children && priceData.base_breakdown.children.quantity > 0">
                             <div class="flex justify-between text-green-700">
-                                <span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.children ? priceData.base_breakdown.children.quantity + ' Enfant(s)' : ''"></span>
+                                <span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.children ? priceData.base_breakdown.children.quantity + ' ' + @js(__('Child(ren)')) : ''"></span>
                                 <span class="font-semibold" x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.children ? formatPrice(priceData.base_breakdown.children.total) : ''"></span>
                             </div>
                         </template>
                         <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.infants && priceData.base_breakdown.infants.quantity > 0">
                             <div class="flex justify-between text-blue-700">
-                                <span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.infants ? priceData.base_breakdown.infants.quantity + ' Bébé(s)' : ''"></span>
+                                <span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.infants ? priceData.base_breakdown.infants.quantity + ' ' + @js(__('Baby(ies)')) : ''"></span>
                                 <span class="font-semibold" x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.infants ? formatPrice(priceData.base_breakdown.infants.total) : ''"></span>
                             </div>
                         </template>
@@ -336,7 +343,7 @@
     <!-- Private Pricing Fields -->
     <div x-show="pricingMode === 'private'" class="mb-6">
         <label for="total_people" class="block text-sm font-semibold text-gray-700 mb-2">
-            <i class="fas fa-users mr-2" style="color: {{ $primaryColor }};"></i>Nombre de personnes *
+            <i class="fas fa-users mr-2" style="color: {{ $primaryColor }};"></i>{{ __('Number of people') }} *
         </label>
         <input type="number" 
                id="total_people" 
@@ -357,8 +364,8 @@
                     <i class="fas fa-plus-circle text-lg" style="color: {{ $primaryColor }};"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-gray-900">Options supplémentaires</h3>
-                    <p class="text-xs text-gray-500">Améliorez votre expérience</p>
+                    <h3 class="text-sm font-bold text-gray-900">{{ __('Additional options') }}</h3>
+                    <p class="text-xs text-gray-500">{{ __('Enhance your experience') }}</p>
                 </div>
             </div>
             
@@ -380,17 +387,17 @@
                                 <div class="font-medium text-gray-900 text-sm" x-text="addon.name"></div>
                                 <div class="text-xs text-gray-500">
                                     <span x-show="addon.is_included" class="text-green-700 font-semibold">
-                                        <i class="fas fa-gift mr-1"></i>Inclus
+                                        <i class="fas fa-gift mr-1"></i>{{ __('Included') }}
                                     </span>
                                     <span x-show="addon.is_required && !addon.is_included" class="text-red-600">
-                                        Obligatoire
+                                        {{ __('Required') }}
                                     </span>
                                 </div>
                             </div>
                         </div>
                         <div class="text-sm font-semibold ml-3"
                              :class="addon.is_included ? 'text-green-600' : 'text-gray-700'"
-                             x-text="addon.is_included ? 'Inclus' : getAddonPriceLabel(addon)">
+                             x-text="addon.is_included ? @js(__('Included')) : getAddonPriceLabel(addon)">
                         </div>
                     </label>
                 </template>
@@ -403,7 +410,7 @@
         <button type="button" 
                 @click="showBreakdown = !showBreakdown"
                 class="w-full flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors text-sm font-semibold text-gray-700">
-            <span>Détail du prix</span>
+            <span>{{ __('Price detail') }}</span>
             <i class="fas" :class="showBreakdown ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
         </button>
         
@@ -415,25 +422,25 @@
                 <div class="space-y-1">
                     <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.adults && priceData.base_breakdown.adults.quantity > 0">
                         <div class="flex justify-between text-gray-700">
-                            <span>Adultes (x<span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.adults ? priceData.base_breakdown.adults.quantity : ''"></span>)</span>
+                            <span>{{ __('Adults') }} (x<span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.adults ? priceData.base_breakdown.adults.quantity : ''"></span>)</span>
                             <span class="font-semibold" x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.adults ? formatPrice(priceData.base_breakdown.adults.total) : ''"></span>
                         </div>
                     </template>
                     <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.children && priceData.base_breakdown.children.quantity > 0">
                         <div class="flex justify-between text-gray-700">
-                            <span>Enfants (x<span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.children ? priceData.base_breakdown.children.quantity : ''"></span>)</span>
+                            <span>{{ __('Children') }} (x<span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.children ? priceData.base_breakdown.children.quantity : ''"></span>)</span>
                             <span class="font-semibold" x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.children ? formatPrice(priceData.base_breakdown.children.total) : ''"></span>
                         </div>
                     </template>
                     <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.infants && priceData.base_breakdown.infants.quantity > 0">
                         <div class="flex justify-between text-gray-700">
-                            <span>Bébés (x<span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.infants ? priceData.base_breakdown.infants.quantity : ''"></span>)</span>
+                            <span>{{ __('Babies') }} (x<span x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.infants ? priceData.base_breakdown.infants.quantity : ''"></span>)</span>
                             <span class="font-semibold" x-text="priceData && priceData.base_breakdown && priceData.base_breakdown.infants ? formatPrice(priceData.base_breakdown.infants.total) : ''"></span>
                         </div>
                     </template>
                     <template x-if="priceData && priceData.base_breakdown && priceData.base_breakdown.people">
                         <div class="flex justify-between text-gray-700">
-                            <span>Groupe (<span x-text="priceData && priceData.base_breakdown ? priceData.base_breakdown.people : ''"></span> personnes)</span>
+                            <span>{{ __('Group') }} (<span x-text="priceData && priceData.base_breakdown ? priceData.base_breakdown.people : ''"></span> {{ __('people') }})</span>
                             <span class="font-semibold" x-text="priceData && priceData.base_breakdown ? formatPrice(priceData.base_breakdown.total) : ''"></span>
                         </div>
                     </template>
@@ -443,20 +450,20 @@
             <!-- Add-ons -->
             <template x-if="priceData && priceData.addons && priceData.addons.length > 0">
                 <div class="border-t pt-2 mt-2 space-y-1">
-                    <div class="text-xs font-semibold text-gray-600 mb-1">Options supplémentaires:</div>
+                    <div class="text-xs font-semibold text-gray-600 mb-1">{{ __('Additional options:') }}</div>
                     <template x-for="addon in priceData.addons" :key="addon.addon_id">
                         <div class="flex justify-between text-gray-700">
                             <span class="text-xs">
                                 <span x-text="addon.addon_name"></span>
                                 <span x-show="addon.pricing_type === 'per_person'" class="text-gray-500">
-                                    (<span x-text="addon.quantity"></span> pers.)
+                                    (<span x-text="addon.quantity"></span> @js(__('pers.')))
                                 </span>
                             </span>
                             <span class="font-semibold text-xs" x-text="formatPrice(addon.total_price)"></span>
                         </div>
                     </template>
                     <div class="flex justify-between text-sm font-semibold border-t pt-1 mt-1" x-show="priceData && priceData.addons_total > 0">
-                        <span>Total options:</span>
+                        <span>{{ __('Total options:') }}</span>
                         <span x-text="priceData ? formatPrice(priceData.addons_total) : ''"></span>
                     </div>
                 </div>
@@ -469,7 +476,7 @@
          class="mb-6 p-4 rounded-lg border-2"
          style="background-color: {{ $primaryColor }}20; border-color: {{ $primaryColor }};">
         <div class="flex justify-between items-center">
-            <span class="text-lg font-bold text-gray-900">Total:</span>
+            <span class="text-lg font-bold text-gray-900">{{ __('Total:') }}</span>
             <span class="text-2xl font-bold" 
                   style="color: {{ $primaryColor }};"
                   x-text="priceData ? formatPrice(priceData.total_price) : ''"></span>
@@ -478,13 +485,13 @@
 
     <div x-show="loading" class="text-center py-4 mb-6">
         <i class="fas fa-spinner fa-spin text-xl" style="color: {{ $primaryColor }};"></i>
-        <p class="text-sm text-gray-600 mt-2">Calcul en cours...</p>
+        <p class="text-sm text-gray-600 mt-2">{{ __('Calculating...') }}</p>
     </div>
 
     <div x-show="!loading && !priceData && hasCalculated" class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
         <p class="text-red-700 text-sm text-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            Impossible de calculer le prix. Vérifiez votre sélection.
+            {{ __('Unable to calculate price. Check your selection.') }}
         </p>
     </div>
 
@@ -495,14 +502,14 @@
             class="w-full mt-6 px-6 py-4 bg-primary text-white rounded-lg hover:opacity-90 font-bold text-lg shadow-lg hover:shadow-xl transition-all disabled:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-50"
             style="background-color: {{ $primaryColor }};">
         <i class="fas fa-calendar-check mr-2"></i>
-        Réserver maintenant
+        {{ __('Book now') }}
     </button>
     
     <!-- Security Badge -->
     <div class="mt-4 text-center">
         <p class="text-xs text-gray-500">
             <i class="fas fa-lock mr-1"></i>
-            Réservation sécurisée • Annulation gratuite
+            {{ __('Secure booking • Free cancellation') }}
         </p>
     </div>
 
@@ -570,42 +577,73 @@ document.addEventListener('alpine:init', () => {
         },
 
         get calendarDays() {
-            const days = [];
-            const firstDay = new Date(this.currentYear, this.currentMonth, 1);
-            const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
-            const startDate = new Date(firstDay);
-            startDate.setDate(startDate.getDate() - firstDay.getDay() + (firstDay.getDay() === 0 ? -6 : 1)); // Start from Monday
-            
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const minDateObj = new Date(this.minDate);
-            
-            for (let i = 0; i < 42; i++) {
-                const date = new Date(startDate);
-                date.setDate(startDate.getDate() + i);
-                
-                const dateStr = date.toISOString().split('T')[0];
-                const isOtherMonth = date.getMonth() !== this.currentMonth;
-                const isToday = dateStr === today.toISOString().split('T')[0];
-                const isSelected = dateStr === this.selectedDate;
-                const isDisabled = date < minDateObj;
-                
-                days.push({
-                    date: dateStr,
-                    day: date.getDate(),
-                    isOtherMonth,
-                    isToday,
-                    isSelected,
-                    disabled: isDisabled
-                });
-            }
-            
-            return days;
-        },
+    const days = [];
+
+    // Aujourd’hui (local time, minuit)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Premier jour du mois courant
+    const firstDayOfMonth = new Date(this.currentYear, this.currentMonth, 1);
+    firstDayOfMonth.setHours(0, 0, 0, 0);
+
+    // Calcul du lundi de la première semaine affichée
+    const dayOfWeek = firstDayOfMonth.getDay(); // 0 = dimanche
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+    const startDate = new Date(
+        firstDayOfMonth.getFullYear(),
+        firstDayOfMonth.getMonth(),
+        firstDayOfMonth.getDate() + diffToMonday
+    );
+    startDate.setHours(0, 0, 0, 0);
+
+    // Génération des 42 jours (6 semaines)
+    for (let i = 0; i < 42; i++) {
+        const date = new Date(
+            startDate.getFullYear(),
+            startDate.getMonth(),
+            startDate.getDate() + i
+        );
+        date.setHours(0, 0, 0, 0);
+
+        const dateStr = date.toISOString().split('T')[0];
+        const isOtherMonth = date.getMonth() !== this.currentMonth;
+        const isToday = date.getTime() === today.getTime();
+        const isSelected = dateStr === this.selectedDate;
+        
+        // Comparaison de dates : un jour est désactivé seulement s'il est AVANT aujourd'hui
+        const dateTimestamp = date.getTime();
+        const todayTimestamp = today.getTime();
+        const isDisabled = dateTimestamp < todayTimestamp;
+
+        // Debug pour TOUS les jours de février (mois suivant)
+        if (isOtherMonth && date.getMonth() === 1) {
+            console.log('📅 Février jour:', dateStr, 'day:', date.getDate(), 'disabled:', isDisabled, 'dateTime:', dateTimestamp, 'todayTime:', todayTimestamp, 'comparison:', dateTimestamp < todayTimestamp);
+        }
+        
+        // Debug général pour voir tous les jours générés
+        if (i === 0 || i === 30 || i === 35) {
+            console.log('Day', i, ':', dateStr, 'month:', date.getMonth(), 'isOtherMonth:', isOtherMonth, 'disabled:', isDisabled);
+        }
+
+        days.push({
+            date: dateStr,
+            day: date.getDate(),
+            isOtherMonth: isOtherMonth,
+            isToday: isToday,
+            isSelected: isSelected,
+            disabled: isDisabled
+        });
+    }
+
+    return days;
+},
+
 
         getCurrentMonthYear() {
-            const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 
-                          'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+            const months = [@js(__('January')), @js(__('February')), @js(__('March')), @js(__('April')), @js(__('May')), @js(__('June')), 
+                          @js(__('July')), @js(__('August')), @js(__('September')), @js(__('October')), @js(__('November')), @js(__('December'))];
             return `${months[this.currentMonth]} ${this.currentYear}`;
         },
 
@@ -627,23 +665,66 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        selectDate(date) {
+        handleDateClick(day) {
+            console.log('=== handleDateClick CALLED ===');
+            console.log('Day object:', day);
+            console.log('Day date:', day.date);
+            console.log('Day disabled:', day.disabled);
+            console.log('Day isOtherMonth:', day.isOtherMonth);
+            
+            // Empêcher le clic si le jour est désactivé
+            if (day.disabled) {
+                console.log('❌ Day is disabled, cannot click');
+                alert(@js(__('This day is disabled')) + ': ' + day.date);
+                return false;
+            }
+            
+            console.log('✅ Day is NOT disabled, proceeding with click');
+            
+            // Si c'est un jour du mois suivant/précédent, changer le mois affiché d'abord
+            if (day.isOtherMonth) {
+                console.log('🔄 Changing month for other month day');
+                const selectedDateObj = new Date(day.date + 'T00:00:00');
+                this.currentMonth = selectedDateObj.getMonth();
+                this.currentYear = selectedDateObj.getFullYear();
+                console.log('Changed month to:', this.currentMonth, 'year:', this.currentYear);
+            }
+            
+            // Sélectionner la date
+            this.selectedDate = day.date;
+            console.log('✅ Selected date:', this.selectedDate);
+            
+            // Fermer le modal et déclencher le changement de date
+            this.showDateModal = false;
+            if (this.onDateChange) {
+                this.onDateChange();
+            }
+            
+            return true;
+        },
+
+        selectDate(date, isOtherMonth = false) {
+            // Si c'est un jour du mois suivant/précédent, changer le mois affiché
+            if (isOtherMonth) {
+                const selectedDateObj = new Date(date + 'T00:00:00');
+                this.currentMonth = selectedDateObj.getMonth();
+                this.currentYear = selectedDateObj.getFullYear();
+            }
             this.selectedDate = date;
         },
 
         formatDate(dateStr) {
             if (!dateStr) return '';
             const date = new Date(dateStr + 'T00:00:00');
-            const months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 
-                          'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-            return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+            const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+            return date.toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
         },
 
         getDateDayName(dateStr) {
             if (!dateStr) return '';
             const date = new Date(dateStr + 'T00:00:00');
-            const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-            return days[date.getDay()];
+            const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+            return date.toLocaleDateString(locale, { weekday: 'long' });
         },
 
         async loadDepartureTimes() {
@@ -761,15 +842,15 @@ document.addEventListener('alpine:init', () => {
                     // Only show alert if user has interacted (not on silent init)
                     if (this.hasCalculated && !this.isInitializing) {
                         // Show user-friendly error message with link to admin if needed
-                        let errorMsg = result.message || 'Veuillez vérifier votre sélection';
+                        let errorMsg = result.message || @js(__('Please check your selection'));
                         
                         // If error mentions admin, make it more user-friendly
                         if (errorMsg.includes('/admin/')) {
                             errorMsg = errorMsg.replace(/\/admin\/tours\/(\d+)\/pricings/g, '');
-                            errorMsg += '\n\nVeuillez contacter l\'administrateur pour configurer les tarifs.';
+                            errorMsg += '\n\n' + @js(__('Please contact the administrator to configure pricing.'));
                         }
                         
-                        alert('Erreur de calcul:\n' + errorMsg);
+                        alert(@js(__('Calculation error')) + ':\n' + errorMsg);
                     }
                 }
             } catch (error) {
@@ -777,7 +858,7 @@ document.addEventListener('alpine:init', () => {
                 this.priceData = null;
                 // Only show alert if user has interacted
                 if (this.hasCalculated && !this.isInitializing) {
-                    alert('Erreur de connexion. Veuillez réessayer.');
+                    alert(@js(__('Connection error. Please try again.')));
                 }
             } finally {
                 this.loading = false;
@@ -826,9 +907,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         getAddonPriceLabel(addon) {
-            if (addon.price === 0 || addon.is_included) return 'Gratuit';
+            if (addon.price === 0 || addon.is_included) return @js(__('FREE'));
             const price = this.formatPrice(addon.price);
-            const type = addon.pricing_type === 'per_person' ? 'pers.' : 'groupe';
+            const type = addon.pricing_type === 'per_person' ? @js(__('pers.')) : @js(__('group'));
             return `+${price} / ${type}`;
         },
 
@@ -852,35 +933,38 @@ document.addEventListener('alpine:init', () => {
         getParticipantsSummary() {
             const total = this.adults + this.children + this.infants;
             if (total === 1) {
-                return '1 participant';
+                return '1 ' + @js(__('participant'));
             }
-            return `${total} participants`;
+            return `${total} ` + @js(__('participants'));
         },
 
         getParticipantsDetail() {
             const parts = [];
             if (this.adults > 0) {
-                parts.push(`${this.adults} ${this.adults === 1 ? 'adulte' : 'adultes'}`);
+                parts.push(`${this.adults} ${this.adults === 1 ? @js(__('adult')) : @js(__('adults'))}`);
             }
             if (this.children > 0) {
-                parts.push(`${this.children} ${this.children === 1 ? 'enfant' : 'enfants'}`);
+                parts.push(`${this.children} ${this.children === 1 ? @js(__('child')) : @js(__('children'))}`);
             }
             if (this.infants > 0) {
-                parts.push(`${this.infants} ${this.infants === 1 ? 'bébé' : 'bébés'}`);
+                parts.push(`${this.infants} ${this.infants === 1 ? @js(__('baby')) : @js(__('babies'))}`);
             }
-            return parts.length > 0 ? parts.join(', ') : 'Aucun participant';
+            return parts.length > 0 ? parts.join(', ') : @js(__('No participant'));
         },
 
         async proceedToBooking() {
             if (!this.priceData || !this.selectedTime) {
-                alert('Veuillez d\'abord sélectionner une date et une heure de départ.');
+                alert(@js(__('Please first select a date and departure time.')));
                 return;
             }
 
             if (!this.priceData.pricing_id) {
-                alert('Erreur: pricing_id manquant. Veuillez réessayer.');
+                alert(@js(__('Error: missing pricing_id. Please try again.')));
                 return;
             }
+
+            // Récupérer le token CSRF dynamiquement
+            const csrfToken = window.getCsrfToken ? window.getCsrfToken() : (document.querySelector('meta[name="csrf-token"]')?.content || '');
 
             // Préparer les données pour l'ajout au panier
             const cartData = {
@@ -893,7 +977,7 @@ document.addEventListener('alpine:init', () => {
                 infants: this.pricingMode === 'group' ? this.infants : 0,
                 selected_addons: this.selectedAddons || {},
                 total_price: this.priceData.total_price || 0,
-                _token: '{{ csrf_token() }}'
+                _token: csrfToken
             };
 
             try {
@@ -902,8 +986,9 @@ document.addEventListener('alpine:init', () => {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json'
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
                     body: JSON.stringify(cartData)
                 });
@@ -914,14 +999,44 @@ document.addEventListener('alpine:init', () => {
                     // Rediriger vers le panier
                     window.location.href = '/cart?added=1';
                 } else {
-                    throw new Error(result.message || 'Erreur lors de l\'ajout au panier');
+                    throw new Error(result.message || @js(__('Error adding to cart')));
                 }
             } catch (error) {
                 console.error('Error adding to cart:', error);
-                alert('Erreur lors de l\'ajout au panier. Veuillez réessayer.');
+                alert(@js(__('Error adding to cart. Please try again.')));
             }
         }
     }));
+});
+
+// Gestionnaire d'événement natif pour déboguer les clics sur les jours du calendrier
+document.addEventListener('DOMContentLoaded', function() {
+    // Utiliser la délégation d'événements pour capturer les clics même après le rendu dynamique
+    document.addEventListener('click', function(e) {
+        const calendarDay = e.target.closest('.calendar-day');
+        if (calendarDay) {
+            const date = calendarDay.getAttribute('data-date');
+            const disabled = calendarDay.getAttribute('data-disabled') === 'true';
+            const isOtherMonth = calendarDay.getAttribute('data-other-month') === 'true';
+            
+            console.log('🔍 NATIVE CLICK DETECTED on calendar day');
+            console.log('Date:', date);
+            console.log('Disabled:', disabled);
+            console.log('Is Other Month:', isOtherMonth);
+            console.log('Element:', calendarDay);
+            
+            if (disabled) {
+                console.log('❌ Day is disabled, click blocked');
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            if (isOtherMonth) {
+                console.log('✅ Clicking on other month day (should work)');
+            }
+        }
+    }, true); // Utiliser capture phase pour intercepter avant Alpine
 });
 </script>
 

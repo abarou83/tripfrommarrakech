@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\Tour;
 use App\Models\Category;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 class GenerateSitemap extends Command
@@ -43,7 +44,7 @@ class GenerateSitemap extends Command
         $categories = Category::all();
         foreach ($categories as $category) {
             $sitemap .= $this->generateUrl(
-                route('category.show', $category->slug),
+                route('category.show', $category->url_key),
                 '0.8',
                 'weekly',
                 $category->updated_at
@@ -51,11 +52,28 @@ class GenerateSitemap extends Command
         }
         $this->info("✅ {$categories->count()} catégories ajoutées");
 
+        // Locations (villes)
+        $locations = Tour::where('status', 'published')
+            ->whereNotNull('location')
+            ->where('location', '!=', '')
+            ->select('location', DB::raw('MAX(updated_at) as last_updated'))
+            ->groupBy('location')
+            ->get();
+        foreach ($locations as $loc) {
+            $sitemap .= $this->generateUrl(
+                route('tours.location', urlencode($loc->location)),
+                '0.7',
+                'weekly',
+                $loc->last_updated ? \Carbon\Carbon::parse($loc->last_updated) : null
+            );
+        }
+        $this->info("✅ {$locations->count()} locations ajoutées");
+
         // Tours publiés
         $tours = Tour::where('status', 'published')->get();
         foreach ($tours as $tour) {
             $sitemap .= $this->generateUrl(
-                route('tours.show', $tour->slug),
+                route('tours.show', $tour->url_key),
                 '0.9',
                 'weekly',
                 $tour->updated_at

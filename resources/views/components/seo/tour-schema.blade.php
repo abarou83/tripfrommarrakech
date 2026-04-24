@@ -15,7 +15,7 @@
   "@type": "TouristAttraction",
   "name": "{{ $tour->title }}",
   "description": "{{ strip_tags($tour->description) }}",
-  "url": "{{ route('tours.show', $tour->slug) }}",
+  "url": "{{ route('tours.show', $tour->url_key) }}",
   @if($imageUrl)
   "image": "{{ $imageUrl }}",
   @endif
@@ -28,7 +28,7 @@
     "price": "{{ $tour->price }}",
     "priceCurrency": "EUR",
     "availability": "https://schema.org/InStock",
-    "url": "{{ route('tours.show', $tour->slug) }}"
+    "url": "{{ route('tours.show', $tour->url_key) }}"
   },
   "provider": {
     "@type": "Organization",

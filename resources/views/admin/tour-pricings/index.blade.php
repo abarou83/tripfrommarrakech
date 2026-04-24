@@ -133,6 +133,9 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-200 mt-4">
+                            <a href="{{ route('admin.tour-pricings.translations', $pricing) }}" class="inline-flex items-center px-4 py-2 bg-white border border-purple-300 text-purple-700 rounded-lg hover:bg-purple-50 transition-all font-medium text-sm" title="Traductions">
+                                <i class="fas fa-language mr-2"></i>Traductions
+                            </a>
                             <a href="{{ route('admin.tour-pricings.edit', [$tour, $pricing]) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all font-medium text-sm">
                                 <i class="fas fa-edit mr-2"></i>Edit
                             </a>
@@ -240,6 +243,9 @@
                             </div>
                         </div>
                         <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-200 mt-4">
+                            <a href="{{ route('admin.tour-pricings.translations', $pricing) }}" class="inline-flex items-center px-4 py-2 bg-white border border-purple-300 text-purple-700 rounded-lg hover:bg-purple-50 transition-all font-medium text-sm" title="Traductions">
+                                <i class="fas fa-language mr-2"></i>Traductions
+                            </a>
                             <a href="{{ route('admin.tour-pricings.edit', [$tour, $pricing]) }}" class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all font-medium text-sm">
                                 <i class="fas fa-edit mr-2"></i>Edit
                             </a>

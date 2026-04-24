@@ -54,7 +54,7 @@
                                 </p>
                             </div>
                             
-                            <a href="{{ route('tours.show', $tour->slug) }}" 
+                            <a href="{{ route('tours.show', $tour->url_key) }}" 
                                class="block w-full text-center px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg hover:from-cyan-600 hover:to-blue-700 transition shadow-md hover:shadow-lg transform hover:scale-105">
                                 Voir les détails
                             </a>

@@ -13,13 +13,13 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Header -->
             <div class="mb-8">
-                <h1 class="text-3xl font-poppins font-bold text-gray-900">Panier</h1>
-                <p class="mt-2 text-gray-600">Gérez vos réservations</p>
+                <h1 class="text-3xl font-poppins font-bold text-gray-900">{{ __('Cart') }}</h1>
+                <p class="mt-2 text-gray-600">{{ __('Manage your bookings') }}</p>
             </div>
 
             @if(request('added') == '1' || session('success'))
                 <div class="mb-6 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
-                    {{ session('success') ?? 'Tour ajouté au panier avec succès !' }}
+                    {{ session('success') ?? __('Tour added to cart successfully!') }}
                 </div>
             @endif
 
@@ -33,12 +33,12 @@
                 <!-- Panier vide -->
                 <div class="bg-white rounded-xl shadow-lg p-12 text-center">
                     <i class="fas fa-shopping-cart text-gray-300 text-6xl mb-4"></i>
-                    <h2 class="text-2xl font-poppins font-bold text-gray-900 mb-2">Votre panier est vide</h2>
-                    <p class="text-gray-600 mb-6">Ajoutez des tours à votre panier pour commencer</p>
+                    <h2 class="text-2xl font-poppins font-bold text-gray-900 mb-2">{{ __('Your cart is empty') }}</h2>
+                    <p class="text-gray-600 mb-6">{{ __('Add tours to your cart to get started') }}</p>
                     <a href="{{ route('tours.index') }}" 
                        class="inline-block px-6 py-3 rounded-lg font-semibold text-white transition-all duration-300 hover:shadow-lg"
                        style="background-color: {{ primary_color() }};">
-                        Explorer les tours
+                        {{ __('Explore tours') }}
                     </a>
                 </div>
             @else
@@ -75,7 +75,7 @@
                                         <div class="flex justify-between items-start mb-4">
                                             <div class="flex-1">
                                                 <h3 class="text-xl font-poppins font-bold text-gray-900 mb-2">
-                                                    <a href="{{ route('tours.show', $tour->slug) }}" class="hover:text-primary transition-colors">
+                                                    <a href="{{ route('tours.show', $tour->url_key) }}" class="hover:text-primary transition-colors">
                                                         {{ $tour->name }}
                                                     </a>
                                                 </h3>
@@ -84,25 +84,98 @@
                                                     <div class="flex items-center">
                                                         <i class="fas fa-calendar-alt mr-2 text-primary"></i>
                                                         <span>{{ \Carbon\Carbon::parse($item['date'])->format('d/m/Y') }}</span>
+                                                        @if(isset($item['departure_time']))
+                                                            <span class="ml-2">• {{ $item['departure_time'] }}</span>
+                                                        @endif
                                                     </div>
                                                     
                                                     <div class="flex items-center">
                                                         <i class="fas fa-users mr-2 text-primary"></i>
                                                         <span>
-                                                            {{ $item['adults'] }} adulte(s)
+                                                            {{ $item['adults'] }} {{ __('adult(s)') }}
                                                             @if($item['children'] > 0)
-                                                                , {{ $item['children'] }} enfant(s)
+                                                                , {{ $item['children'] }} {{ __('child(ren)') }}
                                                             @endif
                                                             @if($item['infants'] > 0)
-                                                                , {{ $item['infants'] }} bébé(s)
+                                                                , {{ $item['infants'] }} {{ __('baby(ies)') }}
                                                             @endif
                                                         </span>
                                                     </div>
 
                                                     <div class="flex items-center">
                                                         <i class="fas fa-tag mr-2 text-primary"></i>
-                                                        <span class="capitalize">{{ $item['pricing_mode'] === 'group' ? 'Groupe' : 'Privé' }}</span>
+                                                        <span class="capitalize">
+                                                            @if(isset($item['pricing_title']))
+                                                                {{ $item['pricing_title'] }}
+                                                            @else
+                                                                {{ $item['pricing_mode'] === 'group' ? __('Group') : __('Private') }}
+                                                            @endif
+                                                        </span>
                                                     </div>
+                                                    
+                                                    @if(isset($item['price_data']['addons']) && count($item['price_data']['addons']) > 0)
+                                                        <div class="flex items-start mt-2">
+                                                            <i class="fas fa-plus-circle mr-2 text-primary mt-0.5"></i>
+                                                            <div class="flex-1">
+                                                                <div class="font-semibold text-gray-700 mb-1">{{ __('Additional options:') }}</div>
+                                                                <div class="space-y-1">
+                                                                    @foreach($item['price_data']['addons'] as $addon)
+                                                                        <div class="text-xs text-gray-600">
+                                                                            • {{ $addon['addon_name'] }}
+                                                                            @if($addon['total_price'] > 0)
+                                                                                <span class="font-semibold">(+{{ $currencySymbol }}{{ number_format($addon['total_price'], 2, ',', ' ') }})</span>
+                                                                            @endif
+                                                                        </div>
+                                                                    @endforeach
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    @endif
+                                                    
+                                                    @if(isset($item['price_data']['base_breakdown']))
+                                                        <div class="mt-3 pt-3 border-t border-gray-200">
+                                                            <div class="text-xs font-semibold text-gray-700 mb-2">{{ __('Price detail:') }}</div>
+                                                            <div class="space-y-1 text-xs text-gray-600">
+                                                                @if($item['pricing_mode'] === 'group')
+                                                                    @if(isset($item['price_data']['base_breakdown']['adults']) && $item['price_data']['base_breakdown']['adults']['quantity'] > 0)
+                                                                        <div class="flex justify-between">
+                                                                            <span>{{ $item['price_data']['base_breakdown']['adults']['quantity'] }} {{ __('Adult(s)') }} × {{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['adults']['unit_price'], 2, ',', ' ') }}</span>
+                                                                            <span class="font-semibold">{{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['adults']['total'], 2, ',', ' ') }}</span>
+                                                                        </div>
+                                                                    @endif
+                                                                    @if(isset($item['price_data']['base_breakdown']['children']) && $item['price_data']['base_breakdown']['children']['quantity'] > 0)
+                                                                        <div class="flex justify-between">
+                                                                            <span>{{ $item['price_data']['base_breakdown']['children']['quantity'] }} {{ __('Child(ren)') }} × {{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['children']['unit_price'], 2, ',', ' ') }}</span>
+                                                                            <span class="font-semibold text-green-700">{{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['children']['total'], 2, ',', ' ') }}</span>
+                                                                        </div>
+                                                                    @endif
+                                                                    @if(isset($item['price_data']['base_breakdown']['infants']) && $item['price_data']['base_breakdown']['infants']['quantity'] > 0)
+                                                                        <div class="flex justify-between">
+                                                                            <span>{{ $item['price_data']['base_breakdown']['infants']['quantity'] }} {{ __('Baby(ies)') }}</span>
+                                                                            <span class="font-semibold text-blue-700">
+                                                                                @if($item['price_data']['base_breakdown']['infants']['unit_price'] > 0)
+                                                                                    {{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['infants']['total'], 2, ',', ' ') }}
+                                                                                @else
+                                                                                    {{ __('FREE') }}
+                                                                                @endif
+                                                                            </span>
+                                                                        </div>
+                                                                    @endif
+                                                                @else
+                                                                    <div class="flex justify-between">
+                                                                        <span>{{ $item['price_data']['base_breakdown']['people'] }} {{ __('person(s)') }} × {{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['unit_price'], 2, ',', ' ') }}</span>
+                                                                        <span class="font-semibold">{{ $currencySymbol }}{{ number_format($item['price_data']['base_breakdown']['total'], 2, ',', ' ') }}</span>
+                                                                    </div>
+                                                                @endif
+                                                                @if(isset($item['price_data']['addons_total']) && $item['price_data']['addons_total'] > 0)
+                                                                    <div class="flex justify-between pt-1 border-t border-gray-100">
+                                                                        <span>{{ __('Additional options') }}</span>
+                                                                        <span class="font-semibold">{{ $currencySymbol }}{{ number_format($item['price_data']['addons_total'], 2, ',', ' ') }}</span>
+                                                                    </div>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    @endif
                                                 </div>
                                             </div>
 
@@ -122,14 +195,14 @@
                                                 <button type="submit" 
                                                         class="text-red-600 hover:text-red-700 font-medium text-sm transition-colors">
                                                     <i class="fas fa-trash mr-1"></i>
-                                                    Retirer
+                                                    {{ __('Remove') }}
                                                 </button>
                                             </form>
 
                                             <a href="{{ route('tours.select-formula', ['tour' => $tour->id, 'date' => $item['date'], 'participants' => $item['participants'], 'adults' => $item['adults'], 'children' => $item['children'], 'infants' => $item['infants'], 'pricing_id' => $item['pricing_id'], 'selected_time' => $item['tour_date_id']]) }}" 
                                                class="text-primary hover:text-primary-dark font-medium text-sm transition-colors">
                                                 <i class="fas fa-edit mr-1"></i>
-                                                Modifier
+                                                {{ __('Modify') }}
                                             </a>
                                         </div>
                                     </div>
@@ -144,7 +217,7 @@
                                 <button type="submit" 
                                         class="text-red-600 hover:text-red-700 font-medium transition-colors">
                                     <i class="fas fa-trash-alt mr-1"></i>
-                                    Vider le panier
+                                    {{ __('Clear cart') }}
                                 </button>
                             </form>
                         </div>
@@ -153,18 +226,18 @@
                     <!-- Résumé et checkout -->
                     <div class="lg:col-span-1">
                         <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 sticky top-4">
-                            <h2 class="text-xl font-poppins font-bold text-gray-900 mb-4">Résumé</h2>
+                            <h2 class="text-xl font-poppins font-bold text-gray-900 mb-4">{{ __('Summary') }}</h2>
                             
                             <div class="space-y-3 mb-6">
                                 <div class="flex justify-between text-gray-600">
-                                    <span>{{ count($cartItems) }} tour(s)</span>
+                                    <span>{{ count($cartItems) }} {{ __('tour(s)') }}</span>
                                     <span class="font-semibold text-gray-900">{{ $currencySymbol }}{{ number_format($totalAmount, 2, ',', ' ') }}</span>
                                 </div>
                             </div>
 
                             <div class="border-t border-gray-200 pt-4 mb-6">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-lg font-poppins font-bold text-gray-900">Total</span>
+                                    <span class="text-lg font-poppins font-bold text-gray-900">{{ __('Total') }}</span>
                                     <span class="text-2xl font-poppins font-bold text-primary">
                                         {{ $currencySymbol }}{{ number_format($totalAmount, 2, ',', ' ') }}
                                     </span>
@@ -176,14 +249,14 @@
                                         class="w-full px-6 py-3 rounded-lg font-bold text-white transition-all duration-300 hover:shadow-lg text-center"
                                         style="background-color: {{ primary_color() }};">
                                     <i class="fas fa-credit-card mr-2"></i>
-                                    Procéder au paiement
+                                    {{ __('Proceed to checkout') }}
                                 </button>
                             </form>
 
                             <a href="{{ route('tours.index') }}" 
                                class="block mt-4 text-center text-gray-600 hover:text-primary transition-colors text-sm">
                                 <i class="fas fa-arrow-left mr-1"></i>
-                                Continuer les achats
+                                {{ __('Continue shopping') }}
                             </a>
                         </div>
                     </div>

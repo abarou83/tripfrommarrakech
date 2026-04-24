@@ -72,6 +72,9 @@
                     </td>
                     <td class="px-6 py-4 text-sm text-right">
                         <div class="flex justify-end space-x-2">
+                            <a href="{{ route('admin.addons.translations', $addon) }}" class="text-purple-600 hover:text-purple-900" title="Traductions">
+                                <i class="fas fa-language"></i>
+                            </a>
                             <a href="{{ route('admin.addons.edit', $addon) }}" class="text-indigo-600 hover:text-indigo-900">
                                 <i class="fas fa-edit"></i> Edit
                             </a>

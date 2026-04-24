@@ -24,6 +24,7 @@ class Client extends Authenticatable
         'city',
         'country',
         'postal_code',
+        'google_id',
     ];
 
     /**

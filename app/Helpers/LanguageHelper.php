@@ -73,5 +73,34 @@ class LanguageHelper
             return 'fr';
         }
     }
+
+    /**
+     * Convert language code to country code for flag-icons
+     */
+    public static function getCountryCode($langCode)
+    {
+        $mapping = [
+            'fr' => 'fr',
+            'en' => 'gb', // UK flag for English
+            'es' => 'es',
+            'de' => 'de',
+            'it' => 'it',
+            'pt' => 'pt',
+            'nl' => 'nl',
+            'ar' => 'sa', // Saudi Arabia as default for Arabic
+            'be' => 'be',
+            'pl' => 'pl',
+            'ru' => 'ru',
+            'zh' => 'cn',
+            'ja' => 'jp',
+            'ko' => 'kr',
+            'tr' => 'tr',
+            'hi' => 'in',
+            'th' => 'th',
+            'vi' => 'vn',
+        ];
+        
+        return $mapping[strtolower($langCode)] ?? strtolower($langCode);
+    }
 }
 

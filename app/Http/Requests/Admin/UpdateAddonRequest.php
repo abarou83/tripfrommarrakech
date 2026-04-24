@@ -21,6 +21,7 @@ class UpdateAddonRequest extends FormRequest
     public function rules(): array
     {
         $addonId = $this->route('addon')->id ?? null;
+        $activeLocales = \App\Models\Language::active()->pluck('code')->toArray();
 
         return [
             'name' => 'required|string|max:255',
@@ -33,6 +34,9 @@ class UpdateAddonRequest extends FormRequest
             'pricing_type' => 'required|in:per_person,per_group,free',
             'base_price' => 'required_if:pricing_type,per_person,per_group|numeric|min:0',
             'is_active' => 'boolean',
+            'translations' => 'nullable|array',
+            'translations.*.locale' => 'required|in:' . implode(',', $activeLocales),
+            'translations.*.name' => 'required|string|max:255',
         ];
     }
 }

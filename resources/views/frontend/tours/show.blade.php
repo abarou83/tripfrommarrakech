@@ -106,6 +106,26 @@
                 left: -18px;
             }
         }
+
+        .google-tour-reviews-wrap .swiper-button-next,
+        .google-tour-reviews-wrap .swiper-button-prev {
+            color: #4b5563;
+            background: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .google-tour-reviews-wrap .swiper-button-next:after,
+        .google-tour-reviews-wrap .swiper-button-prev:after {
+            font-size: 18px;
+        }
+        .google-tour-reviews-wrap .swiper-button-next {
+            right: -22px;
+        }
+        .google-tour-reviews-wrap .swiper-button-prev {
+            left: -22px;
+        }
         
         /* Ensure section allows overflow */
         #reviews {
@@ -157,11 +177,29 @@
 
     @php
         // Récupérer uniquement les avis approuvés
+        $tourGooglePlaceData = $tourGooglePlaceData ?? null;
+        $tourGoogleReviewsRequested = $tourGoogleReviewsRequested ?? false;
+        $tourGoogleReviewsList = is_array($tourGooglePlaceData) ? ($tourGooglePlaceData['reviews'] ?? []) : [];
+        $tourGoogleSummary = is_array($tourGooglePlaceData) ? ($tourGooglePlaceData['review_summary'] ?? null) : null;
+
         $reviews = $tour->reviews()->approved()->with('user')->latest()->get();
         $avgRating = $reviews->count() > 0 ? $reviews->avg('rating') : 0;
         $reviewCount = $reviews->count();
         $fullStars = floor($avgRating);
         $hasHalfStar = ($avgRating - $fullStars) >= 0.5;
+
+        $headerAvgRating = (float) $avgRating;
+        $headerReviewCount = (int) $reviewCount;
+        $headerFullStars = (int) $fullStars;
+        $headerHasHalfStar = $hasHalfStar;
+        if (is_array($tourGooglePlaceData) && ($tourGooglePlaceData['rating'] ?? null) !== null) {
+            $headerAvgRating = (float) $tourGooglePlaceData['rating'];
+            $headerReviewCount = (int) ($tourGooglePlaceData['user_rating_count'] ?? 0);
+            $headerFullStars = (int) floor($headerAvgRating);
+            $headerHasHalfStar = ($headerAvgRating - $headerFullStars) >= 0.5;
+        }
+        $showTourHeaderRating = ($tourGoogleReviewsRequested && is_array($tourGooglePlaceData) && ($tourGooglePlaceData['rating'] ?? null) !== null)
+            || $reviewCount > 0;
         
         // Obtenir les images du tour
         $allImages = $tour->images->sortByDesc('is_primary');
@@ -187,7 +225,7 @@
         }
         
         $originalPriceConverted = $originalPrice ? \App\Helpers\CurrencyHelper::convert($originalPrice) : null;
-        $formattedOriginalPrice = $originalPriceConverted ? \App\Helpers\CurrencyHelper::format($originalPriceConverted) : 'À consulter';
+        $formattedOriginalPrice = $originalPriceConverted ? \App\Helpers\CurrencyHelper::format($originalPriceConverted) : __('On request');
         
         // Calculer le prix avec promotion si active
         $finalPrice = $originalPriceConverted;
@@ -271,9 +309,10 @@
                 }
             }
             
+            $pricingTranslation = $pricing->translate();
             $pricingData[] = [
                 'id' => $pricing->id,
-                'title' => $pricing->title,
+                'title' => $pricingTranslation ? $pricingTranslation->title : $pricing->title,
                 'pricing_mode' => $pricing->pricing_mode,
                 'season' => $pricing->season,
                 'min_participants' => $pricing->min_participants,
@@ -328,114 +367,64 @@
         }
     @endphp
 
-    <div class="bg-gray-50 min-h-screen pb-20 sm:pb-24">
+    <div class="min-h-screen pb-20 sm:pb-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
             <!-- Header Section -->
             <header class="mb-10">
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 mb-4 leading-tight">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4 leading-tight">
                     {{ translate_model($tour, 'title') }}
                 </h1>
                 
-                <!-- Ratings and Badges -->
-                @if($reviewCount > 0)
-                <div class="flex items-center flex-wrap gap-4 mb-6">
+                <!-- Ratings, Badges and Meta Information -->
+                <div class="flex flex-wrap items-center gap-4 mb-6">
+                    @if($showTourHeaderRating)
                     <div class="flex items-center gap-2">
                         <span class="text-xl" style="color: #fbbf24;">
-                            @for($i = 1; $i <= $fullStars; $i++)
+                            @for($i = 1; $i <= $headerFullStars; $i++)
                                 <i class="fas fa-star"></i>
                             @endfor
-                            @if($hasHalfStar)
+                            @if($headerHasHalfStar)
                                 <i class="fas fa-star-half-alt"></i>
                             @endif
-                            @for($i = $fullStars + ($hasHalfStar ? 1 : 0) + 1; $i <= 5; $i++)
+                            @for($i = $headerFullStars + ($headerHasHalfStar ? 1 : 0) + 1; $i <= 5; $i++)
                                 <i class="far fa-star text-gray-300"></i>
                             @endfor
                         </span>
                         <span class="text-base font-semibold text-gray-900">
-                            {{ number_format($avgRating, 1) }}
+                            {{ number_format($headerAvgRating, 1) }}
                         </span>
                         <span class="text-sm text-gray-600">
-                            ({{ $reviewCount }} avis{{ $reviewCount > 1 ? 's' : '' }})
+                            ({{ $headerReviewCount }} {{ __('reviews') }}{{ $headerReviewCount > 1 ? 's' : '' }})
                         </span>
                     </div>
                     
-                    @if($avgRating >= 4.5)
+                    @if($headerAvgRating >= 4.5)
                         <span class="px-3 py-1.5 rounded-full font-semibold text-xs uppercase text-white shadow-sm"
                               style="background-color: #10b981;">
-                            Recommandé
+                            {{ __('Recommended') }}
                         </span>
+                    @endif
                     @endif
                     
                     @if($activePromotion)
                         <span class="px-3 py-1.5 rounded-full font-semibold text-xs uppercase text-white shadow-sm"
                               style="background-color: #ef4444;">
-                            Promotion Active
+                            {{ __('Active Promotion') }}
                         </span>
                     @endif
-                </div>
-                @endif
-                
-                <!-- Meta Information -->
-                <div class="flex flex-wrap items-center gap-4 mb-6 text-sm sm:text-base text-gray-600">
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-map-marker-alt" style="color: {{ primary_color() }};"></i>
-                        <span>{{ translate_model($tour, 'location') }}</span>
+                    
+                    <!-- Meta Information aligned with ratings -->
+                    <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base text-gray-600">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt" style="color: {{ primary_color() }};"></i>
+                            <span>{{ translate_model($tour, 'location') }}</span>
+                        </div>
+                        <span class="hidden sm:inline">•</span>
+                        <div class="flex items-center gap-2">
+                            <i class="far fa-clock" style="color: {{ primary_color() }};"></i>
+                            <span>{{ translate_model($tour, 'duration') }}</span>
+                        </div>
                     </div>
-                    <span class="hidden sm:inline">•</span>
-                    <div class="flex items-center gap-2">
-                        <i class="far fa-clock" style="color: {{ primary_color() }};"></i>
-                        <span>{{ translate_model($tour, 'duration') }}</span>
-                    </div>
-                    <span class="hidden sm:inline">•</span>
-                    <div class="flex items-center gap-2">
-                        <i class="fas fa-ticket-alt" style="color: {{ primary_color() }};"></i>
-                        <span>Billet inclus</span>
-                    </div>
-                </div>
-
-                <!-- Tags/Keywords Section -->
-                <div class="flex flex-wrap items-center gap-2 mb-8">
-                    <span class="text-sm font-semibold text-gray-900">Tags:</span>
-                    @if($tour->location)
-                        <a href="{{ route('tours.index', ['location' => $tour->location]) }}" 
-                           class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
-                           style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
-                            <i class="fas fa-map-marker-alt mr-1.5 text-xs"></i>
-                            {{ $tour->location }}
-                        </a>
-                    @endif
-                    @if($tour->categories && $tour->categories->count() > 0)
-                        @foreach($tour->categories as $category)
-                            <a href="{{ route('tours.index', ['category' => $category->slug]) }}" 
-                               class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
-                               style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
-                                <i class="fas fa-th-large mr-1.5 text-xs"></i>
-                                {{ translate_model($category, 'name') }}
-                            </a>
-                        @endforeach
-                    @elseif($tour->category)
-                        <a href="{{ route('tours.index', ['category' => $tour->category->slug]) }}" 
-                           class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
-                           style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
-                            <i class="fas fa-th-large mr-1.5 text-xs"></i>
-                            {{ translate_model($tour->category, 'name') }}
-                        </a>
-                    @endif
-                    @if($tour->meta_keywords)
-                        @php
-                            $keywords = explode(',', $tour->meta_keywords);
-                            $keywords = array_map('trim', $keywords);
-                            $keywords = array_filter($keywords, function($k) { return !empty($k) && strlen($k) > 2; });
-                        @endphp
-                        @foreach(array_slice($keywords, 0, 5) as $keyword)
-                            <a href="{{ route('tours.index', ['location' => $keyword]) }}" 
-                               class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
-                               style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
-                                <i class="fas fa-hashtag mr-1.5 text-xs"></i>
-                                {{ $keyword }}
-                            </a>
-                        @endforeach
-                    @endif
                 </div>
             </header>
 
@@ -548,7 +537,7 @@
                                         <!-- Hover Overlay -->
                                         <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center">
                                             <div class="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-gray-800 px-4 py-2 rounded-lg shadow-lg text-sm font-semibold">
-                                                <i class="fas fa-exchange-alt mr-2"></i>Voir en grand
+                                                <i class="fas fa-exchange-alt mr-2"></i>{{ __('View fullscreen') }}
                                             </div>
                                         </div>
                                     </div>
@@ -572,7 +561,7 @@
                                                 <div class="bg-white/95 rounded-full w-16 h-16 flex items-center justify-center mb-3 shadow-lg">
                                                     <i class="fas fa-play text-gray-800 text-xl"></i>
                                                 </div>
-                                                <div class="text-white font-semibold text-lg drop-shadow-lg">Voir plus</div>
+                                                <div class="text-white font-semibold text-lg drop-shadow-lg">{{ __('View more') }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -592,7 +581,7 @@
                                                 <div class="bg-white/95 rounded-full w-16 h-16 flex items-center justify-center mb-3 shadow-lg">
                                                     <i class="fas fa-play text-gray-800 text-xl"></i>
                                                 </div>
-                                                <div class="text-white font-semibold text-lg drop-shadow-lg">Voir plus</div>
+                                                <div class="text-white font-semibold text-lg drop-shadow-lg">{{ __('View more') }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -650,7 +639,7 @@
                                     {{-- No Images Message --}}
                                     <template x-if="!allImages || allImages.length === 0">
                                         <div class="text-white text-center">
-                                            <p>Aucune image disponible</p>
+                                            <p>{{ __('No images available') }}</p>
                                         </div>
                                     </template>
                                     
@@ -677,24 +666,96 @@
                     </div>
                     @endif
 
-                    <!-- Reviews Section with Carousel -->
+                    <!-- Avis Google (API Places — même fiche que la home) -->
+                    @if($tourGoogleReviewsRequested)
+                    <section id="reviews"
+                             class="p-8 rounded-xl border border-gray-300 mb-8"
+                             style="overflow: visible;">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 pb-4 border-b-2"
+                            style="border-color: {{ primary_color() }};">
+                            <i class="fab fa-google mr-2 text-blue-600"></i>
+                            {{ __('Google reviews') }}
+                        </h2>
+                        @if(! is_array($tourGooglePlaceData))
+                            <p class="text-base text-gray-600 text-center py-6">{{ __('Google reviews are temporarily unavailable. Check your Place ID and API key (Places API New).') }}</p>
+                        @else
+                            @if(! empty($tourGoogleSummary['text']))
+                            <div class="mb-6 p-5 bg-gray-50 rounded-xl border border-gray-200">
+                                <p class="text-sm font-semibold text-gray-900 mb-2">{{ __('Summary based on traveler reviews') }}</p>
+                                <p class="text-gray-700 text-sm leading-relaxed break-words [overflow-wrap:anywhere]">{{ $tourGoogleSummary['text'] }}</p>
+                                @if(! empty($tourGoogleSummary['disclosure_text']))
+                                    <p class="text-xs text-gray-500 mt-3">{{ $tourGoogleSummary['disclosure_text'] }}</p>
+                                @endif
+                            </div>
+                            @endif
+
+                            @if(count($tourGoogleReviewsList) > 0)
+                            <div class="google-tour-reviews-wrap relative reviewsCarousel-container">
+                                <div class="swiper googleReviewsTourCarousel pb-8">
+                                    <div class="swiper-wrapper">
+                                        @foreach($tourGoogleReviewsList as $gr)
+                                            <div class="swiper-slide h-auto">
+                                                <article class="p-5 bg-white h-full min-h-[220px] flex flex-col rounded-xl border border-gray-200 shadow-sm">
+                                                    <div class="flex items-start gap-3 mb-3 flex-shrink-0">
+                                                        @if(! empty($gr['photo_uri']))
+                                                            <img src="{{ $gr['photo_uri'] }}" alt="" class="w-10 h-10 rounded-full object-cover flex-shrink-0" width="40" height="40" loading="lazy" referrerpolicy="no-referrer">
+                                                        @else
+                                                            <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0 text-gray-600 text-sm font-bold" aria-hidden="true">{{ strtoupper(mb_substr($gr['author'] ?: '?', 0, 1)) }}</div>
+                                                        @endif
+                                                        <div class="min-w-0 flex-1">
+                                                            @if(! empty($gr['author_uri']))
+                                                                <a href="{{ $gr['author_uri'] }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-gray-900 text-sm hover:underline truncate block">{{ $gr['author'] ?: 'Google' }}</a>
+                                                            @else
+                                                                <p class="font-semibold text-gray-900 text-sm truncate">{{ $gr['author'] ?: 'Google' }}</p>
+                                                            @endif
+                                                            @if(! empty($gr['time_label']))
+                                                                <p class="text-xs text-gray-500">{{ $gr['time_label'] }}</p>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex gap-0.5 mb-2 flex-shrink-0">
+                                                        @for($s = 1; $s <= 5; $s++)
+                                                            <i class="fas fa-star text-sm {{ $s <= ($gr['rating'] ?? 0) ? 'text-yellow-400' : 'text-gray-200' }}"></i>
+                                                        @endfor
+                                                    </div>
+                                                    @if(! empty($gr['text']))
+                                                        <div class="flex-1 min-h-0 min-w-0 mt-1">
+                                                            <p class="text-gray-700 text-sm leading-relaxed break-words [overflow-wrap:anywhere] max-h-64 overflow-y-auto pr-1">{{ $gr['text'] }}</p>
+                                                        </div>
+                                                    @endif
+                                                </article>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="swiper-pagination googleReviewsTour-pagination !relative !bottom-0 mt-4"></div>
+                                </div>
+                                <div class="swiper-button-next googleReviewsTour-next"></div>
+                                <div class="swiper-button-prev googleReviewsTour-prev"></div>
+                            </div>
+                            @elseif(empty($tourGoogleSummary['text']))
+                                <p class="text-base text-gray-600 text-center py-6">{{ __('No recent Google reviews to display yet.') }}</p>
+                            @endif
+                        @endif
+                    </section>
+                    @else
+                    {{-- Avis internes si pas de Place ID / clé API configurés --}}
                     @if($reviews->count() > 0)
-                    <section id="reviews" 
+                    <section id="reviews"
                              x-data="{ showReviews: true }"
                              x-show="showReviews"
-                             class="p-8 bg-white rounded-xl shadow-md mb-8" 
+                             class="p-8 rounded-xl border border-gray-300 mb-8"
                              style="overflow: visible;">
                         <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 pb-4 border-b-2"
                             style="border-color: {{ primary_color() }};">
                             <i class="fas fa-star mr-2" style="color: {{ primary_color() }};"></i>
-                            Avis des Visiteurs
+                            {{ __('Visitor Reviews') }}
                         </h2>
                         @if($reviewCount > 0)
                             <p class="text-base text-gray-600 mb-6">
-                                Basé sur <span class="font-semibold">{{ $reviewCount }}</span> avis{{ $reviewCount > 1 ? 's' : '' }} au total avec une note moyenne de <span class="font-semibold">{{ number_format($avgRating, 1) }}</span> étoile{{ $avgRating > 1 ? 's' : '' }}.
+                                {{ __('Based on') }} <span class="font-semibold">{{ $reviewCount }}</span> {{ __('reviews') }}{{ $reviewCount > 1 ? 's' : '' }} {{ __('total with an average rating of') }} <span class="font-semibold">{{ number_format($avgRating, 1) }}</span> {{ __('star') }}{{ $avgRating > 1 ? 's' : '' }}.
                             </p>
                         @endif
-                        
+
                         <div class="reviewsCarousel-container relative">
                             <div class="reviewsCarousel swiper">
                                 <div class="swiper-wrapper">
@@ -703,7 +764,6 @@
                                             <div class="review-card p-5 bg-white h-full flex flex-col" style="border: 1px solid #e5e7eb !important; border-radius: 12px !important;">
                                                 <div class="flex items-start justify-between gap-3 mb-3">
                                                     <div class="flex-1 min-w-0 flex items-center gap-3">
-                                                        <!-- Avatar Icon -->
                                                         <div class="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
                                                             <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -714,14 +774,13 @@
                                                             <p class="text-xs text-gray-500">{{ $review->created_at->format('M Y') }}</p>
                                                         </div>
                                                     </div>
-                                                    {{-- Stars à droite --}}
                                                     <div class="flex items-center gap-1 flex-shrink-0">
                                                         @for($i = 1; $i <= 5; $i++)
                                                             <i class="fas fa-star text-sm" style="color: {{ $i <= $review->rating ? '#FFD700' : '#D3D3D3' }};"></i>
                                                         @endfor
                                                     </div>
                                                 </div>
-                                                
+
                                                 @if($review->comment)
                                                     <p class="text-gray-700 text-sm leading-relaxed flex-1">{{ $review->comment }}</p>
                                                 @endif
@@ -730,30 +789,29 @@
                                     @endforeach
                                 </div>
                             </div>
-                            
-                            {{-- Navigation arrows --}}
+
                             <div class="swiper-button-next reviewsCarousel-next"></div>
                             <div class="swiper-button-prev reviewsCarousel-prev"></div>
                         </div>
                     </section>
                     @else
-                    <section id="reviews" class="p-8 bg-white rounded-xl shadow-md mb-8">
+                    <section id="reviews" class="p-8 rounded-xl border border-gray-300 mb-8">
                         <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 pb-4 border-b-2"
                             style="border-color: {{ primary_color() }};">
                             <i class="fas fa-star mr-2" style="color: {{ primary_color() }};"></i>
-                            Avis des Visiteurs
+                            {{ __('Visitor Reviews') }}
                         </h2>
-                        <p class="text-base text-gray-600 text-center py-8">Aucun avis pour le moment. Soyez le premier à laisser un avis !</p>
+                        <p class="text-base text-gray-600 text-center py-8">{{ __('No reviews yet. Be the first to leave a review!') }}</p>
                     </section>
+                    @endif
                     @endif
 
                     <!-- Overview Section - Design moderne -->
-                    <section id="overview" class="p-8 md:p-10 bg-white rounded-2xl shadow-lg mb-10 border"
-                             style="border-color: {{ primary_color() }}20;">
+                    <section id="overview" class="p-8 md:p-10 rounded-xl border border-gray-300 mb-10">
                         <div class="mb-8">
                             <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2">
                                 <i class="fas fa-info-circle mr-3" style="color: {{ primary_color() }};"></i>
-                                Aperçu de la Visite
+                                {{ __('Tour Overview') }}
                             </h2>
                             <div class="h-1 w-20 rounded-full mt-3"
                                  style="background-color: {{ primary_color() }};"></div>
@@ -764,72 +822,33 @@
                             </div>
                         </div>
                         
-                        <div class="mt-8 p-6 rounded-xl"
-                             style="background: linear-gradient(135deg, {{ primary_color() }}10 0%, {{ primary_color() }}05 100%);">
-                            <p class="text-xl font-bold mb-6" style="color: {{ primary_color() }};">
-                                <i class="fas fa-sparkles mr-2"></i>Points Forts
-                            </p>
-                            <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0">
-                                <li class="flex items-start p-3 bg-white rounded-lg shadow-sm">
-                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0"
-                                         style="background-color: {{ primary_color() }}20;">
-                                        <i class="fas fa-ticket-alt" style="color: {{ primary_color() }};"></i>
-                                    </div>
-                                    <span class="text-gray-700 font-medium pt-2">Accès prioritaire garanti (Coupe-file).</span>
-                                </li>
-                                <li class="flex items-start p-3 bg-white rounded-lg shadow-sm">
-                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0"
-                                         style="background-color: {{ primary_color() }}20;">
-                                        <i class="fas fa-palette" style="color: {{ primary_color() }};"></i>
-                                    </div>
-                                    <span class="text-gray-700 font-medium pt-2">Découvrez les œuvres d'art emblématiques.</span>
-                                </li>
-                                <li class="flex items-start p-3 bg-white rounded-lg shadow-sm">
-                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0"
-                                         style="background-color: {{ primary_color() }}20;">
-                                        <i class="fas fa-chess-rook" style="color: {{ primary_color() }};"></i>
-                                    </div>
-                                    <span class="text-gray-700 font-medium pt-2">Visite guidée par un expert local.</span>
-                                </li>
-                                <li class="flex items-start p-3 bg-white rounded-lg shadow-sm">
-                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3 flex-shrink-0"
-                                         style="background-color: {{ primary_color() }}20;">
-                                        <i class="fas fa-user-tie" style="color: {{ primary_color() }};"></i>
-                                    </div>
-                                    <span class="text-gray-700 font-medium pt-2">Guide professionnel multilingue.</span>
-                                </li>
-                            </ul>
-                        </div>
                     </section>
 
                     <!-- Itinerary Section -->
                     @if($itineraryItems->count() > 0)
-                    <section id="itinerary" class="p-8 bg-white rounded-xl shadow-md mb-8">
+                    <section id="itinerary" class="p-8 rounded-xl border border-gray-300 mb-8">
                         <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 pb-4 border-b-2"
                             style="border-color: {{ primary_color() }};">
                             <i class="fas fa-route mr-2" style="color: {{ primary_color() }};"></i>
-                            Itinéraire Détaillé
+                            {{ __('Detailed Itinerary') }}
                         </h2>
                         
-                        <div class="space-y-4">
+                        <div class="relative pl-6">
+                            {{-- Ligne verticale --}}
+                            <div class="absolute left-[19px] top-4 bottom-4 w-[3px] rounded-full" style="background-color: {{ primary_color() }}30;"></div>
+                            
                             @foreach($itineraryItems as $index => $item)
-                                <div class="flex items-start p-5 rounded-lg hover:bg-gray-50 transition-colors duration-200 border-l-4 bg-gray-50/50"
-                                     style="border-color: {{ primary_color() }}40;"
-                                     onmouseover="this.style.borderColor='{{ primary_color() }}'"
-                                     onmouseout="this.style.borderColor='{{ primary_color() }}40'">
-                                    <div class="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg mr-4 shadow-sm text-white"
+                                <div class="relative flex items-start py-4 {{ !$loop->last ? '' : '' }}">
+                                    {{-- Point numéroté --}}
+                                    <div class="absolute -left-6 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white z-10 shadow-sm"
                                          style="background-color: {{ primary_color() }};">
                                         {{ $index + 1 }}
                                     </div>
-                                    <div class="flex-1">
-                                        <h3 class="text-gray-900 text-lg font-bold mb-2 leading-tight">
-                                            {{ $item['title'] }}
-                                        </h3>
-                                        @if(!empty($item['text']))
-                                            <p class="text-gray-700 text-base leading-relaxed">
-                                                {{ $item['text'] }}
-                                            </p>
-                                        @endif
+                                    {{-- Texte --}}
+                                    <div class="ml-8 pt-1.5">
+                                        <p class="text-gray-800 font-medium text-base">
+                                            {{ $item['title'] }}@if(!empty($item['text'])) — <span class="text-gray-600 font-normal">{{ $item['text'] }}</span>@endif
+                                        </p>
                                     </div>
                                 </div>
                             @endforeach
@@ -837,39 +856,46 @@
                     </section>
                     @endif
 
-                    <!-- Inclusions Section -->
-                    <section id="inclusions" class="p-8 bg-white rounded-xl shadow-md mb-8">
-                        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 pb-4 border-b-2"
-                            style="border-color: {{ primary_color() }};">
-                            <i class="fas fa-check-circle mr-2" style="color: {{ primary_color() }};"></i>
-                            Ce qui est Inclus
-                        </h2>
-                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 list-none p-0">
-                            <li class="flex items-start text-gray-700">
-                                <i class="fas fa-check-circle mr-3 mt-1 flex-shrink-0 text-green-600"></i> 
-                                <span>Billet d'entrée (coupe-file)</span>
-                            </li>
-                            <li class="flex items-start text-gray-700">
-                                <i class="fas fa-check-circle mr-3 mt-1 flex-shrink-0 text-green-600"></i> 
-                                <span>Visite guidée en petit groupe</span>
-                            </li>
-                            <li class="flex items-start text-gray-700">
-                                <i class="fas fa-check-circle mr-3 mt-1 flex-shrink-0 text-green-600"></i> 
-                                <span>Guide professionnel</span>
-                            </li>
-                            <li class="flex items-start text-gray-700">
-                                <i class="fas fa-times-circle mr-3 mt-1 flex-shrink-0 text-red-600"></i> 
-                                <span>Transport depuis/vers l'hôtel</span>
-                            </li>
-                            <li class="flex items-start text-gray-700">
-                                <i class="fas fa-times-circle mr-3 mt-1 flex-shrink-0 text-red-600"></i> 
-                                <span>Repas ou boissons</span>
-                            </li>
-                            <li class="flex items-start text-gray-700">
-                                <i class="fas fa-times-circle mr-3 mt-1 flex-shrink-0 text-red-600"></i> 
-                                <span>Accès aux expositions temporaires</span>
-                            </li>
-                        </ul>
+                    <!-- Tags/Keywords Section -->
+                    <section class="p-8 rounded-xl border border-gray-300 mb-8">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-semibold text-gray-900">{{ __('Tags') }}:</span>
+                            @if($tour->location)
+                                <a href="{{ route('tours.location', urlencode($tour->location)) }}" 
+                                   class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
+                                   style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
+                                    <i class="fas fa-map-marker-alt mr-1.5 text-xs"></i>
+                                    {{ $tour->location }}
+                                </a>
+                            @endif
+                            @if($tour->categories && $tour->categories->count() > 0)
+                                @foreach($tour->categories as $category)
+                                    <a href="{{ route('category.show', $category->url_key) }}" 
+                                       class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
+                                       style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
+                                        <i class="fas fa-th-large mr-1.5 text-xs"></i>
+                                        {{ translate_model($category, 'name') }}
+                                    </a>
+                                @endforeach
+                            @elseif($tour->category)
+                                <a href="{{ route('category.show', $tour->category->url_key) }}" 
+                                   class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
+                                   style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
+                                    <i class="fas fa-th-large mr-1.5 text-xs"></i>
+                                    {{ translate_model($tour->category, 'name') }}
+                                </a>
+                            @endif
+                            @if($tour->keywords && count($tour->keywords) > 0)
+                                @foreach($tour->keywords as $keyword)
+                                    <a href="{{ route('tours.location', urlencode($keyword)) }}" 
+                                       class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-md"
+                                       style="background-color: {{ primary_color() }}20; color: {{ primary_color() }}; border: 1px solid {{ primary_color() }}40;">
+                                        <i class="fas fa-hashtag mr-1.5 text-xs"></i>
+                                        {{ $keyword }}
+                                    </a>
+                                @endforeach
+                            @endif
+                        </div>
                     </section>
 
                 </div>
@@ -888,16 +914,16 @@
                                     <i class="fas fa-shield-alt mr-3 mt-0.5 flex-shrink-0 text-lg"
                                        style="color: {{ primary_color() }};"></i>
                                     <div class="text-sm">
-                                        <span class="font-bold text-gray-900">Annulation gratuite</span>
-                                        <span class="text-gray-700"> jusqu'à 24 heures avant le début de l'expérience</span>
+                                        <span class="font-bold text-gray-900">{{ __('Free cancellation') }}</span>
+                                        <span class="text-gray-700"> {{ __('up to 24 hours before the experience starts') }}</span>
                                     </div>
                                 </div>
                                 <div class="flex items-start">
                                     <i class="fas fa-check-circle mr-3 mt-0.5 flex-shrink-0 text-lg"
                                        style="color: {{ primary_color() }};"></i>
                                     <div class="text-sm">
-                                        <span class="font-bold text-gray-900 underline">Réservez maintenant et payez plus tard</span>
-                                        <span class="text-gray-700"> – Sécurisez votre place tout en restant flexible</span>
+                                        <span class="font-bold text-gray-900 underline">{{ __('Book now and pay later') }}</span>
+                                        <span class="text-gray-700"> – {{ __('Secure your spot while staying flexible') }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -912,8 +938,8 @@
                                        style="color: {{ primary_color() }};"></i>
                                 </div>
                                 <div>
-                                    <p class="text-sm font-bold text-gray-900 mb-1">Réservez à l'avance !</p>
-                                    <p class="text-xs text-gray-600">En moyenne, cette expérience est réservée 33 jours à l'avance.</p>
+                                    <p class="text-sm font-bold text-gray-900 mb-1">{{ __('Book in advance!') }}</p>
+                                    <p class="text-xs text-gray-600">{{ __('On average, this experience is booked 33 days in advance.') }}</p>
                                 </div>
                             </div>
                         </div>
@@ -959,7 +985,8 @@
             @endphp
             const currency = '{{ $currencyCode }}';
             const symbol = '{{ $currencySymbol }}';
-            return new Intl.NumberFormat('fr-FR', {
+            const locale = @js(app()->getLocale() === 'fr' ? 'fr-FR' : (app()->getLocale() === 'es' ? 'es-ES' : 'en-US'));
+            return new Intl.NumberFormat(locale, {
                 style: 'decimal',
                 minimumFractionDigits: 0,
                 maximumFractionDigits: 2
@@ -1001,13 +1028,13 @@
             if (pricing.requires_consultation) {
                 if (consultationMessage) consultationMessage.classList.remove('hidden');
                 if (priceDisplay) {
-                    priceDisplay.textContent = 'À consulter';
+                    priceDisplay.textContent = @js(__('On request'));
                     priceDisplay.classList.add('text-orange-600');
                     priceDisplay.classList.remove('text-[#333]');
                 }
                 if (originalPriceDisplayEl) originalPriceDisplayEl.style.display = 'none';
                 if (savingsDisplayEl) savingsDisplayEl.style.display = 'none';
-                if (priceLabel) priceLabel.textContent = 'Tarif sur demande';
+                if (priceLabel) priceLabel.textContent = @js(__('Price on request'));
                 return;
             } else {
                 if (consultationMessage) consultationMessage.classList.add('hidden');
@@ -1017,7 +1044,7 @@
                 }
                 if (originalPriceDisplayEl) originalPriceDisplayEl.style.display = '';
                 if (savingsDisplayEl) savingsDisplayEl.style.display = '';
-                if (priceLabel) priceLabel.textContent = 'par personne';
+                if (priceLabel) priceLabel.textContent = @js(__('per person'));
             }
             
             // Calculer le prix total selon les types de voyageurs
@@ -1029,18 +1056,23 @@
             const priceBreakdownContent = document.getElementById('price-breakdown-content');
             if (priceBreakdown && priceBreakdownContent && (children > 0 || infants > 0)) {
                 let breakdownHtml = '';
+                const adultLabel = @js(__('Adult(s)'));
+                const childLabel = @js(__('Child(ren)'));
+                const babyLabel = @js(__('Baby(ies)'));
+                const freeLabel = @js(__('FREE'));
+                const totalLabel = @js(__('Total'));
                 if (adults > 0) {
-                    breakdownHtml += `<div class="flex justify-between mb-1"><span>${adults} Adulte(s):</span><span>${formatPrice(adults * pricing.price)}</span></div>`;
+                    breakdownHtml += `<div class="flex justify-between mb-1"><span>${adults} ${adultLabel}:</span><span>${formatPrice(adults * pricing.price)}</span></div>`;
                 }
                 if (children > 0) {
                     const childPrice = pricing.child_price !== null && pricing.child_price !== undefined ? pricing.child_price : pricing.price;
-                    breakdownHtml += `<div class="flex justify-between mb-1 text-green-700"><span>${children} Enfant(s) ${pricing.child_discount_percentage ? '(-' + pricing.child_discount_percentage + '%)' : ''}:</span><span>${formatPrice(children * childPrice)}</span></div>`;
+                    breakdownHtml += `<div class="flex justify-between mb-1 text-green-700"><span>${children} ${childLabel} ${pricing.child_discount_percentage ? '(-' + pricing.child_discount_percentage + '%)' : ''}:</span><span>${formatPrice(children * childPrice)}</span></div>`;
                 }
                 if (infants > 0) {
                     const infantPrice = pricing.infant_price !== null && pricing.infant_price !== undefined ? pricing.infant_price : 0;
-                    breakdownHtml += `<div class="flex justify-between mb-1 text-blue-700"><span>${infants} Bébé(s):</span><span>${infantPrice === 0 ? 'GRATUIT' : formatPrice(infants * infantPrice)}</span></div>`;
+                    breakdownHtml += `<div class="flex justify-between mb-1 text-blue-700"><span>${infants} ${babyLabel}:</span><span>${infantPrice === 0 ? freeLabel : formatPrice(infants * infantPrice)}</span></div>`;
                 }
-                breakdownHtml += `<div class="flex justify-between mt-2 pt-2 border-t border-gray-300 font-bold"><span>Total:</span><span>${formatPrice(totalPrice)}</span></div>`;
+                breakdownHtml += `<div class="flex justify-between mt-2 pt-2 border-t border-gray-300 font-bold"><span>${totalLabel}:</span><span>${formatPrice(totalPrice)}</span></div>`;
                 priceBreakdownContent.innerHTML = breakdownHtml;
                 priceBreakdown.classList.remove('hidden');
             } else if (priceBreakdown) {
@@ -1068,7 +1100,8 @@
                             const savings = originalPerPerson - pricePerPerson;
                             const formattedSavings = formatPrice(savings);
                             if (formattedSavings) {
-                                savingsDisplayEl.innerHTML = '<i class="fas fa-piggy-bank mr-1"></i> Économisez ' + formattedSavings;
+                                const saveLabel = @js(__('Save'));
+                                savingsDisplayEl.innerHTML = '<i class="fas fa-piggy-bank mr-1"></i> ' + saveLabel + ' ' + formattedSavings;
                                 savingsDisplayEl.style.display = '';
                             }
                         }
@@ -1159,9 +1192,39 @@
             });
         });
         document.addEventListener('DOMContentLoaded', function() {
+            if (typeof Swiper !== 'undefined' && document.querySelector('.googleReviewsTourCarousel')) {
+                const tourGoogleEl = document.querySelector('.googleReviewsTourCarousel');
+                const tourGoogleN = tourGoogleEl ? tourGoogleEl.querySelectorAll('.swiper-slide').length : 0;
+                new Swiper('.googleReviewsTourCarousel', {
+                    slidesPerView: 1,
+                    spaceBetween: 20,
+                    loop: false,
+                    watchOverflow: true,
+                    autoplay: {
+                        delay: 5000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: true,
+                    },
+                    pagination: { el: '.googleReviewsTour-pagination', clickable: true },
+                    navigation: {
+                        nextEl: '.googleReviewsTour-next',
+                        prevEl: '.googleReviewsTour-prev',
+                    },
+                    breakpoints: {
+                        640: {
+                            slidesPerView: Math.min(2, tourGoogleN) || 1,
+                            spaceBetween: 20,
+                            watchOverflow: true,
+                        },
+                        1024: {
+                            slidesPerView: Math.min(2, tourGoogleN) || 1,
+                            spaceBetween: 30,
+                            watchOverflow: true,
+                        },
+                    },
+                });
+            }
             if (typeof Swiper !== 'undefined' && document.querySelector('.reviewsCarousel')) {
-                // Reviews Carousel - 2 avis par slide
-                const reviewsCount = {{ $reviews->count() }};
                 const reviewsSwiper = new Swiper('.reviewsCarousel', {
                     slidesPerView: 1,
                     spaceBetween: 20,
@@ -1202,19 +1265,19 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
             <div class="flex items-center justify-between gap-4">
                 <div class="text-center">
-                    <span class="text-xs text-gray-500">À partir de</span>
+                    <span class="text-xs text-gray-500">{{ __('From') }}</span>
                     <span class="text-xl font-bold mx-2"
                           style="color: {{ primary_color() }};"
                           x-text="formattedPrice">
                     </span>
-                    <span class="text-xs text-gray-500">par personne</span>
+                    <span class="text-xs text-gray-500">{{ __('per person') }}</span>
                 </div>
                 <button type="button"
                         @click="scrollToBookingForm()"
                         class="px-6 py-2 rounded-lg font-semibold text-sm shadow-md hover:shadow-lg transition-all text-white"
                         style="background-color: {{ primary_color() }};">
                     <i class="fas fa-calendar-check mr-2"></i>
-                    Réserver
+                    {{ __('Book') }}
                 </button>
             </div>
         </div>
@@ -1233,19 +1296,19 @@
         <div class="max-w-7xl mx-auto px-6 lg:px-8 py-4">
             <div class="flex items-center justify-between gap-4">
                 <div class="text-center">
-                    <span class="text-xs text-gray-500">À partir de</span>
+                    <span class="text-xs text-gray-500">{{ __('From') }}</span>
                     <span class="text-xl font-bold mx-2"
                           style="color: {{ primary_color() }};"
                           x-text="formattedPrice">
                     </span>
-                    <span class="text-xs text-gray-500">par personne</span>
+                    <span class="text-xs text-gray-500">{{ __('per person') }}</span>
                 </div>
                 <button type="button"
                         @click="scrollToBookingForm()"
                         class="px-6 py-2.5 rounded-lg font-semibold text-base shadow-md hover:shadow-lg transition-all text-white"
                         style="background-color: {{ primary_color() }};">
                     <i class="fas fa-calendar-check mr-2"></i>
-                    Check Availability
+                    {{ __('Check Availability') }}
                 </button>
             </div>
         </div>
@@ -1256,7 +1319,7 @@
     document.addEventListener('alpine:init', () => {
         Alpine.data('fixedBottomBar', () => ({
             showFixedBar: false,
-            formattedPrice: '{{ $formattedPrice ?? "À consulter" }}',
+            formattedPrice: '{{ $formattedPrice ?? __("On request") }}',
 
             init() {
                 // Afficher le bloc seulement quand on est proche du footer

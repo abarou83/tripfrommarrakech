@@ -21,7 +21,8 @@ class BannerController extends Controller
     public function create()
     {
         $availableLocales = \App\Models\Language::active()->pluck('code')->toArray();
-        return view('admin.banners.create', compact('availableLocales'));
+        $locales = \App\Helpers\LanguageHelper::getAvailableLocales();
+        return view('admin.banners.create', compact('availableLocales', 'locales'));
     }
 
     public function store(Request $request)
@@ -67,7 +68,7 @@ class BannerController extends Controller
                 'banner_id' => $banner->id,
                 'locale' => $translation['locale'],
                 'title' => $translation['title'],
-                'slug' => $translation['slug'] ?? Str::slug($translation['title']),
+                'slug' => !empty($translation['slug']) ? $translation['slug'] : null,
             ]);
         }
 
@@ -78,7 +79,8 @@ class BannerController extends Controller
     {
         $banner->load(['translations', 'images']);
         $availableLocales = \App\Models\Language::active()->pluck('code')->toArray();
-        return view('admin.banners.edit', compact('banner', 'availableLocales'));
+        $locales = \App\Helpers\LanguageHelper::getAvailableLocales();
+        return view('admin.banners.edit', compact('banner', 'availableLocales', 'locales'));
     }
 
     public function update(Request $request, Banner $banner)
@@ -167,7 +169,7 @@ class BannerController extends Controller
                 ],
                 [
                     'title' => $translation['title'],
-                    'slug' => $translation['slug'] ?? \Illuminate\Support\Str::slug($translation['title']),
+                    'slug' => !empty($translation['slug']) ? $translation['slug'] : null,
                 ]
             );
         }

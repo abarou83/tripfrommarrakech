@@ -36,6 +36,9 @@
         <!-- Swiper CSS -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 
+        <!-- Flag Icons CSS -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7/css/flag-icons.min.css">
+
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         
@@ -50,7 +53,7 @@
             [x-cloak] { display: none !important; }
         </style>
     </head>
-    <body class="font-sans antialiased">
+    <body class="font-sans antialiased bg-background" x-init="@if($errors->any() && old('email')) $store.loginModal.openModal() @endif">
         <div>
             @include('layouts.navigation')
 
@@ -105,8 +108,40 @@
         @include('layouts.footer')
         </div>
         
+        <!-- Login Modal (Global) -->
+        <x-login-modal />
+        
         <!-- Swiper JS -->
         <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+        
+        <!-- CSRF Token Helper -->
+        <script>
+            // Fonction globale pour récupérer le token CSRF dynamiquement
+            window.getCsrfToken = function() {
+                const metaTag = document.querySelector('meta[name="csrf-token"]');
+                return metaTag ? metaTag.content : '';
+            };
+
+            // Mettre à jour le token CSRF après chaque requête AJAX réussie
+            // pour éviter les problèmes de token expiré
+            document.addEventListener('DOMContentLoaded', function() {
+                // Intercepter les réponses fetch pour mettre à jour le token si nécessaire
+                const originalFetch = window.fetch;
+                window.fetch = function(...args) {
+                    return originalFetch.apply(this, args).then(response => {
+                        // Si la réponse contient un nouveau token CSRF, le mettre à jour
+                        const newToken = response.headers.get('X-CSRF-TOKEN');
+                        if (newToken) {
+                            const metaTag = document.querySelector('meta[name="csrf-token"]');
+                            if (metaTag) {
+                                metaTag.content = newToken;
+                            }
+                        }
+                        return response;
+                    });
+                };
+            });
+        </script>
         
         @stack('scripts')
     </body>

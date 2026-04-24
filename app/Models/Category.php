@@ -72,6 +72,18 @@ class Category extends Model
         return $translation ? $translation->$attribute : $this->$attribute;
     }
 
+    /**
+     * Get the URL key (slug or id based on url_rewrite setting)
+     */
+    public function getUrlKeyAttribute()
+    {
+        $urlRewrite = site_setting('url_rewrite', '1');
+        if ($urlRewrite && $urlRewrite !== '0') {
+            return $this->slug ?: $this->id;
+        }
+        return $this->id;
+    }
+
     protected static function boot()
     {
         parent::boot();

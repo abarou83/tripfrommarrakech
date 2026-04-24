@@ -80,51 +80,70 @@
             </div>
         </div>
 
-        {{-- Traductions --}}
-        <div class="border border-gray-200 rounded-lg p-6 mt-6">
-            <h3 class="text-lg font-bold text-gray-900 mb-4">Traductions</h3>
-            
-            @foreach($availableLocales as $locale)
-                @php
-                    $translation = $banner->translations->where('locale', $locale)->first();
-                @endphp
-                <div class="mb-6 pb-6 border-b border-gray-100 last:border-0 last:pb-0 last:mb-0">
-                    <h4 class="text-md font-semibold text-gray-800 mb-4">{{ strtoupper($locale) }}</h4>
-                    
-                    <div class="space-y-4">
-                        <!-- Title -->
-                        <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">
-                                Titre <span class="text-red-500">*</span>
-                            </label>
-                            <input type="text" 
-                                   name="translations[{{ $loop->index }}][title]" 
-                                   value="{{ old("translations.{$loop->index}.title", $translation?->title ?? '') }}"
-                                   class="w-full border-gray-300 rounded-lg px-4 py-3"
-                                   required>
-                            @error("translations.{$loop->index}.title")
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Slug -->
-                        <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-2">
-                                Slug (optionnel)
-                            </label>
-                            <input type="text" 
-                                   name="translations[{{ $loop->index }}][slug]" 
-                                   value="{{ old("translations.{$loop->index}.slug", $translation?->slug ?? '') }}"
-                                   class="w-full border-gray-300 rounded-lg px-4 py-3">
-                            @error("translations.{$loop->index}.slug")
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        
-                        <input type="hidden" name="translations[{{ $loop->index }}][locale]" value="{{ $locale }}">
-                    </div>
+        {{-- Traductions avec tabs --}}
+        <div class="border border-gray-200 rounded-xl mt-6 overflow-hidden" x-data="{ activeTab: '{{ $availableLocales[0] ?? 'fr' }}' }">
+            <div class="bg-gray-50 px-6 pt-4 pb-0">
+                <h3 class="text-lg font-bold text-gray-900 mb-3">
+                    <i class="fas fa-language mr-2 text-indigo-500"></i>Traductions
+                </h3>
+                <div class="flex space-x-1 border-b border-gray-200">
+                    @foreach($availableLocales as $locale)
+                        @php $localeInfo = $locales[$locale] ?? ['name' => $locale, 'flag' => '🌍', 'native' => $locale]; @endphp
+                        <button type="button"
+                            @click="activeTab = '{{ $locale }}'"
+                            :class="activeTab === '{{ $locale }}' ? 'border-indigo-500 text-indigo-600 bg-white' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                            class="inline-flex items-center px-4 py-2.5 border-b-2 text-sm font-medium transition-colors rounded-t-lg">
+                            <span class="fi fi-{{ \App\Helpers\LanguageHelper::getCountryCode($locale) }} fis mr-1.5" style="font-size: 1rem;"></span>
+                            <span>{{ strtoupper($locale) }}</span>
+                        </button>
+                    @endforeach
                 </div>
-            @endforeach
+            </div>
+            <div class="p-6">
+                @foreach($availableLocales as $locale)
+                    @php
+                        $localeInfo = $locales[$locale] ?? ['name' => $locale, 'flag' => '🌍', 'native' => $locale];
+                        $translation = $banner->translations->where('locale', $locale)->first();
+                    @endphp
+                    <div x-show="activeTab === '{{ $locale }}'" x-transition>
+                        <input type="hidden" name="translations[{{ $loop->index }}][locale]" value="{{ $locale }}">
+                        
+                        <div class="space-y-4">
+                            <!-- Title -->
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    Titre ({{ $localeInfo['native'] }}) <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" 
+                                       name="translations[{{ $loop->index }}][title]" 
+                                       value="{{ old("translations.{$loop->index}.title", $translation?->title ?? '') }}"
+                                       class="w-full border-gray-300 rounded-lg px-4 py-3 focus:ring-indigo-500 focus:border-indigo-500"
+                                       required
+                                       placeholder="Titre en {{ $localeInfo['native'] }}">
+                                @error("translations.{$loop->index}.title")
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <!-- Sous-titre -->
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-2">
+                                    Sous-titre (optionnel)
+                                </label>
+                                <input type="text" 
+                                       name="translations[{{ $loop->index }}][slug]" 
+                                       value="{{ old("translations.{$loop->index}.slug", $translation?->slug ?? '') }}"
+                                       class="w-full border-gray-300 rounded-lg px-4 py-3 focus:ring-indigo-500 focus:border-indigo-500"
+                                       placeholder="Sous-titre en {{ $localeInfo['native'] }}">
+                                @error("translations.{$loop->index}.slug")
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                                <p class="text-xs text-gray-500 mt-1">Affiché sous le titre principal. Laissez vide pour ne rien afficher.</p>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         </div>
 
         <div class="flex space-x-4 mt-6">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Tour;
 use App\Models\Category;
+use App\Services\GooglePlaceReviewsService;
 use Illuminate\Http\Request;
 
 class TourController extends Controller
@@ -12,7 +13,7 @@ class TourController extends Controller
     public function index()
     {
         $query = Tour::where('status', 'published')
-            ->with(['categories', 'category', 'images', 'primaryImage', 'translations', 'pricings.groupPrices', 'pricings.privatePrices', 'promotions']);
+            ->with(['categories', 'category', 'images', 'primaryImage', 'translations', 'pricings.groupPrices', 'pricings.privatePrices', 'pricings.translations', 'promotions']);
         
         // Filters
         if (request('category')) {
@@ -104,11 +105,34 @@ class TourController extends Controller
         return view('frontend.tours.index', compact('tours', 'categories', 'pageTitle', 'metaDescription', 'fullPageTitle', 'location', 'category'));
     }
 
+    /**
+     * Display tours filtered by location (SEO-friendly URL)
+     */
+    public function byLocation($location)
+    {
+        $locationDecoded = urldecode($location);
+
+        $query = Tour::where('status', 'published')
+            ->where('location', 'like', '%' . $locationDecoded . '%')
+            ->with(['categories', 'category', 'images', 'primaryImage', 'translations', 'pricings.groupPrices', 'pricings.privatePrices', 'pricings.translations', 'promotions']);
+
+        $tours = $query->latest()->paginate(12);
+        $categories = Category::with('translations')->get();
+
+        $locationName = ucfirst(trim($locationDecoded));
+        $pageTitle = $locationName . ' Tours & Activities';
+        $metaDescription = 'Explore the best tours and activities in ' . $locationName . '. Book your adventure today with instant confirmation and free cancellation.';
+        $fullPageTitle = $pageTitle . ' - ' . config('app.name', 'Tourify');
+        $category = null;
+
+        return view('frontend.tours.index', compact('tours', 'categories', 'pageTitle', 'metaDescription', 'fullPageTitle', 'category'))->with('location', $locationDecoded);
+    }
+
     public function show($slugOrId)
     {
         $tourQuery = Tour::query()
             ->where('status', 'published')
-            ->with(['categories', 'category', 'images', 'tourDates', 'reviews.user', 'pricings.groupPrices', 'pricings.privatePrices', 'promotions']);
+            ->with(['categories', 'category', 'images', 'tourDates', 'reviews.user', 'pricings.groupPrices', 'pricings.privatePrices', 'pricings.translations', 'promotions']);
 
         // Supporter slug OU ID numérique
         if (is_numeric($slugOrId)) {
@@ -132,13 +156,34 @@ class TourController extends Controller
             ->with(['images', 'pricings'])
             ->take(4)
             ->get();
-        
-        return view('frontend.tours.show', compact('tour', 'relatedTours', 'activePromotion', 'defaultPricing'));
+
+        $placeIdSetting = site_setting('reviews_home_place_id', '');
+        $apiKey = config('services.google.places_api_key');
+        $tourGoogleReviewsRequested = is_string($placeIdSetting)
+            && trim($placeIdSetting) !== ''
+            && is_string($apiKey)
+            && $apiKey !== '';
+        $tourGooglePlaceData = null;
+        if ($tourGoogleReviewsRequested) {
+            $tourGooglePlaceData = app(GooglePlaceReviewsService::class)->fetch(
+                GooglePlaceReviewsService::normalizePlaceId($placeIdSetting),
+                app()->getLocale()
+            );
+        }
+
+        return view('frontend.tours.show', compact(
+            'tour',
+            'relatedTours',
+            'activePromotion',
+            'defaultPricing',
+            'tourGoogleReviewsRequested',
+            'tourGooglePlaceData'
+        ));
     }
 
     public function booking(Tour $tour, Request $request)
     {
-        $tour->load(['categories', 'category', 'images', 'primaryImage', 'tourDates', 'pricings.groupPrices', 'pricings.privatePrices', 'promotions']);
+        $tour->load(['categories', 'category', 'images', 'primaryImage', 'tourDates', 'pricings.groupPrices', 'pricings.privatePrices', 'pricings.translations', 'promotions']);
         
         // Get active promotion
         $activePromotion = $tour->activePromotion();
@@ -214,9 +259,10 @@ class TourController extends Controller
                 }
             }
             
+            $pricingTranslation = $pricing->translate();
             $pricingData[] = [
                 'id' => $pricing->id,
-                'title' => $pricing->title,
+                'title' => $pricingTranslation ? $pricingTranslation->title : $pricing->title,
                 'pricing_mode' => $pricing->pricing_mode,
                 'season' => $pricing->season,
                 'min_participants' => $pricing->min_participants,
@@ -263,7 +309,7 @@ class TourController extends Controller
     {
         // Validate required parameters
         if (!$request->has('date') || !$request->has('participants')) {
-            return redirect()->route('tours.show', $tour->slug)
+            return redirect()->route('tours.show', $tour->url_key)
                 ->with('error', 'Veuillez sélectionner une date et le nombre de participants.');
         }
 
@@ -275,7 +321,7 @@ class TourController extends Controller
             $requestedDate = $today;
         }
 
-        $tour->load(['categories', 'category', 'images', 'primaryImage', 'tourDates', 'pricings.groupPrices', 'pricings.privatePrices', 'promotions']);
+        $tour->load(['categories', 'category', 'images', 'primaryImage', 'tourDates', 'pricings.groupPrices', 'pricings.privatePrices', 'pricings.translations', 'promotions']);
         
         $activePromotion = $tour->activePromotion();
         $defaultPricing = $tour->defaultPricing();
@@ -345,9 +391,10 @@ class TourController extends Controller
                 }
             }
             
+            $pricingTranslation = $pricing->translate();
             $pricingData[] = [
                 'id' => $pricing->id,
-                'title' => $pricing->title,
+                'title' => $pricingTranslation ? $pricingTranslation->title : $pricing->title,
                 'pricing_mode' => $pricing->pricing_mode,
                 'season' => $pricing->season,
                 'min_participants' => $pricing->min_participants,
@@ -392,13 +439,13 @@ class TourController extends Controller
 
     public function bookingWizard(Tour $tour, Request $request)
     {
-        $tour->load(['categories', 'category', 'images', 'primaryImage', 'tourDates', 'pricings.groupPrices', 'pricings.privatePrices', 'promotions']);
+        $tour->load(['categories', 'category', 'images', 'primaryImage', 'tourDates', 'pricings.groupPrices', 'pricings.privatePrices', 'pricings.translations', 'promotions']);
         
         $activePromotion = $tour->activePromotion();
         
         // Validate required parameters
         if (!$request->has('date') || !$request->has('pricing_mode') || !$request->has('total_people')) {
-            return redirect()->route('tours.show', $tour->slug)
+            return redirect()->route('tours.show', $tour->url_key)
                 ->with('error', 'Informations de réservation manquantes. Veuillez recommencer.');
         }
         

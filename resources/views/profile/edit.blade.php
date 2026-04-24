@@ -1,11 +1,36 @@
 <x-app-layout>
     @push('styles')
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- intl-tel-input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/css/intlTelInput.css">
     <style>
         .text-primary { color: {{ primary_color() }}; }
         .bg-primary { background-color: {{ primary_color() }}; }
         .border-primary { border-color: {{ primary_color() }}; }
         .font-poppins { font-family: 'Poppins', sans-serif; }
+        
+        /* intl-tel-input custom styles */
+        .iti {
+            width: 100%;
+        }
+        .iti__flag-container {
+            z-index: 10;
+        }
+        .iti__selected-flag {
+            padding: 0 12px 0 16px;
+            border-right: 1px solid #d1d5db;
+        }
+        .iti__selected-flag:hover {
+            background-color: #f9fafb;
+        }
+        .iti__country-list {
+            z-index: 50;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        #phone {
+            padding-left: 60px;
+        }
     </style>
     @endpush
 
@@ -63,4 +88,53 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <!-- intl-tel-input JS -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/intlTelInput.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInput = document.getElementById('phone');
+            if (phoneInput) {
+                const iti = window.intlTelInput(phoneInput, {
+                    initialCountry: "fr", // Pays par défaut (France)
+                    preferredCountries: ["fr", "ma", "dz", "tn", "be", "ch", "ca", "us", "gb"],
+                    separateDialCode: true,
+                    utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@19.5.6/build/js/utils.js",
+                    nationalMode: false,
+                    formatOnDisplay: true,
+                });
+
+                // Mettre à jour le champ hidden avec le code pays
+                phoneInput.addEventListener('countrychange', function() {
+                    const countryData = iti.getSelectedCountryData();
+                    const countryCodeInput = document.getElementById('phone_country_code');
+                    if (countryCodeInput) {
+                        countryCodeInput.value = '+' + countryData.dialCode;
+                    }
+                });
+
+                // Initialiser le code pays au chargement
+                const countryData = iti.getSelectedCountryData();
+                const countryCodeInput = document.getElementById('phone_country_code');
+                if (countryCodeInput) {
+                    countryCodeInput.value = '+' + countryData.dialCode;
+                }
+
+                // Si le numéro existe déjà, formater avec le code pays
+                if (phoneInput.value) {
+                    const currentValue = phoneInput.value;
+                    // Si le numéro commence déjà par +, le formater correctement
+                    if (currentValue.startsWith('+')) {
+                        iti.setNumber(currentValue);
+                    } else {
+                        // Sinon, utiliser le code pays par défaut
+                        const countryData = iti.getSelectedCountryData();
+                        phoneInput.value = '+' + countryData.dialCode + ' ' + currentValue;
+                    }
+                }
+            }
+        });
+    </script>
+    @endpush
 </x-app-layout>

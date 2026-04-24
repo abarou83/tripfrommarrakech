@@ -1,0 +1,261 @@
+{
+  "_readme": "Modèle de données pour créer/importer des tours (Laravel test_laravel). Aucun import automatique fourni : à utiliser comme référence ou base pour une commande/seed personnalisée. Clés multilingues : objet par code locale (fr, en, es). Références par slug : category_slugs, addon_slug, accommodation_slug doivent exister en base ou être créés à partir des sections *_catalog.",
+  "version": "1.0",
+  "locales": ["fr", "en", "es"],
+  "vocabulary": {
+    "tour_type": ["daytrip", "activity", "excursion", "circuit"],
+    "tour_status": ["draft", "published"],
+    "pricing_mode": ["group", "private"],
+    "pricing_season": ["low", "normal", "high", "all"],
+    "group_price_category": ["adult", "child", "infant"],
+    "addon_pricing_type": ["per_person", "per_group", "free"],
+    "promotion_discount_type": ["percentage", "fixed"],
+    "room_type": ["single", "double", "twin", "triple"]
+  },
+  "categories_reference": [
+    {
+      "slug": "visites-guidees",
+      "note": "Table categories + category_translations (locale, name, description, ...). Liée au tour via category_tour.",
+      "translations": {
+        "fr": { "name": "Visites guidées", "description": "Découvertes avec guide" },
+        "en": { "name": "Guided tours", "description": "Guided discoveries" },
+        "es": { "name": "Visitas guiadas", "description": "Descubrimientos con guía" }
+      }
+    }
+  ],
+  "addons_catalog": [
+    {
+      "slug": "sommet-tour-eiffel",
+      "name_default": "Accès sommet",
+      "pricing_type": "per_person",
+      "base_price": 28.5,
+      "is_active": true,
+      "translations": {
+        "fr": { "name": "Billet sommet Tour Eiffel" },
+        "en": { "name": "Eiffel Tower summit ticket" },
+        "es": { "name": "Billete cumbre Torre Eiffel" }
+      }
+    },
+    {
+      "slug": "transfert-hotel",
+      "name_default": "Transfert depuis hôtel",
+      "pricing_type": "per_group",
+      "base_price": 45,
+      "is_active": true,
+      "translations": {
+        "fr": { "name": "Transfert privé depuis votre hôtel" },
+        "en": { "name": "Private hotel pickup" },
+        "es": { "name": "Traslado privado desde el hotel" }
+      }
+    }
+  ],
+  "accommodations_catalog": [
+    {
+      "slug": "hotel-rive-gauche-demo",
+      "name_default": "Hôtel Rive Gauche (exemple)",
+      "description_default": "Établissement partenaire — données fictives.",
+      "location_default": "5e arrondissement, Paris",
+      "address_default": "12 rue Exemple, 75005 Paris",
+      "stars": 4,
+      "is_active": true,
+      "translations": {
+        "fr": {
+          "name": "Hôtel Rive Gauche",
+          "description": "Hôtel 4 étoiles, petit déjeuner inclus.",
+          "location": "Paris 5e"
+        },
+        "en": {
+          "name": "Left Bank Hotel",
+          "description": "4-star hotel, breakfast included.",
+          "location": "Paris 5th"
+        },
+        "es": {
+          "name": "Hotel Rive Gauche",
+          "description": "Hotel 4 estrellas, desayuno incluido.",
+          "location": "París 5º"
+        }
+      },
+      "rooms": [
+        {
+          "room_type": "double",
+          "price_per_night": 145,
+          "max_occupancy": 2,
+          "description": "Vue cour ou rue calme",
+          "is_active": true
+        },
+        {
+          "room_type": "twin",
+          "price_per_night": 145,
+          "max_occupancy": 2,
+          "description": "Deux lits simples",
+          "is_active": true
+        }
+      ]
+    }
+  ],
+  "tours": [
+    {
+      "tour": {
+        "title": "Tour de la Tour Eiffel — Accès prioritaire",
+        "slug": "tour-eiffel-priorite-exemple",
+        "type": "activity",
+        "description": "Visite guidée de la Dame de Fer avec accès rapide. Texte par défaut / fallback (souvent FR).",
+        "location": "Paris, France",
+        "duration": "2h30",
+        "price": 0,
+        "capacity": 25,
+        "meta_title": null,
+        "meta_description": null,
+        "meta_keywords": "Paris,Tour Eiffel,visite",
+        "canonical_url": null,
+        "og_image": null,
+        "focus_keyword": null,
+        "status": "published",
+        "is_active": true,
+        "category_slugs": ["visites-guidees"],
+        "translations": {
+          "fr": {
+            "title": "Tour de la Tour Eiffel — Accès prioritaire",
+            "description": "Découvrez l’histoire de Gustave Eiffel, montez au 2e étage puis option sommet. Guide francophone.",
+            "itinerary": "09:30|Rendez-vous au pilier sud\n10:00|Montée et histoire de la tour\n11:30|Fin de la visite",
+            "location": "Paris — Parvis Tour Eiffel",
+            "duration": "2 h 30",
+            "meta_title": "Visite Tour Eiffel — Billets",
+            "meta_description": "Réservez votre visite guidée avec accès prioritaire.",
+            "meta_keywords": "tour eiffel,paris,billets",
+            "focus_keyword": "visite tour eiffel",
+            "canonical_url": null,
+            "og_image": null
+          },
+          "en": {
+            "title": "Eiffel Tower guided tour — Skip-the-line style",
+            "description": "Learn the story of Gustave Eiffel, visit the 2nd floor with optional summit.",
+            "itinerary": "09:30|Meet at South pillar\n10:00|Lift and history\n11:30|End",
+            "location": "Paris — Eiffel Tower esplanade",
+            "duration": "2.5 hours",
+            "meta_title": "Eiffel Tower tour — tickets",
+            "meta_description": "Book your guided visit with fast access.",
+            "meta_keywords": "eiffel tower,paris,tickets",
+            "focus_keyword": "eiffel tower tour",
+            "canonical_url": null,
+            "og_image": null
+          },
+          "es": {
+            "title": "Torre Eiffel — Visita guiada prioritaria",
+            "description": "Historia de la torre, segundo piso y opción cumbre.",
+            "itinerary": "09:30|Encuentro en pilar sur\n10:00|Subida e historia\n11:30|Fin",
+            "location": "París — Plaza de la Torre Eiffel",
+            "duration": "2 h 30",
+            "meta_title": "Visita Torre Eiffel",
+            "meta_description": "Reserva tu visita guiada con acceso rápido.",
+            "meta_keywords": "torre eiffel,parís,entradas",
+            "focus_keyword": "visita torre eiffel",
+            "canonical_url": null,
+            "og_image": null
+          }
+        },
+        "images": [
+          {
+            "path": "tours/eiffel-example/main.jpg",
+            "note": "Chemin relatif stockage public (après upload) ou URL absolue selon votre implémentation",
+            "alt": "Tour Eiffel",
+            "is_primary": true
+          }
+        ],
+        "tour_dates": [
+          {
+            "start_at": "2026-06-01T09:30:00",
+            "end_at": "2026-06-01T12:00:00",
+            "capacity": 25
+          },
+          {
+            "start_at": "2026-06-08T09:30:00",
+            "end_at": "2026-06-08T12:00:00",
+            "capacity": 25
+          }
+        ],
+        "tour_addons": [
+          {
+            "addon_slug": "sommet-tour-eiffel",
+            "is_required": false,
+            "override_price": 26
+          },
+          {
+            "addon_slug": "transfert-hotel",
+            "is_required": false,
+            "override_price": null
+          }
+        ],
+        "pricings": [
+          {
+            "pricing_mode": "group",
+            "season": "normal",
+            "is_active": true,
+            "title": "Tarif groupe — haute saison",
+            "translations": {
+              "fr": { "title": "Formule groupe — adultes / enfants" },
+              "en": { "title": "Group rate — adults / children" },
+              "es": { "title": "Tarifa grupal — adultos / niños" }
+            },
+            "group_prices": [
+              { "category": "adult", "age_min": 12, "age_max": 99, "price": 69 },
+              { "category": "child", "age_min": 4, "age_max": 11, "price": 39 },
+              { "category": "infant", "age_min": 0, "age_max": 3, "price": 0 }
+            ],
+            "private_prices": [],
+            "pricing_addons": [
+              {
+                "addon_slug": "sommet-tour-eiffel",
+                "is_required": false,
+                "is_included": false,
+                "override_price": null
+              }
+            ],
+            "accommodations": [
+              {
+                "accommodation_slug": "hotel-rive-gauche-demo",
+                "is_optional": true,
+                "nights": 1,
+                "display_order": 0
+              }
+            ]
+          },
+          {
+            "pricing_mode": "private",
+            "season": "normal",
+            "is_active": true,
+            "title": "Visite privée",
+            "translations": {
+              "fr": { "title": "Guide privé pour votre groupe" },
+              "en": { "title": "Private guide for your party" },
+              "es": { "title": "Guía privado para su grupo" }
+            },
+            "group_prices": [],
+            "private_prices": [
+              { "min_people": 1, "max_people": 4, "price": 320 },
+              { "min_people": 5, "max_people": 8, "price": 480 }
+            ],
+            "pricing_addons": [],
+            "accommodations": []
+          }
+        ],
+        "promotions": [
+          {
+            "name": "Printemps 2026",
+            "description": "-15 % sur les départs avant le 15 juin.",
+            "discount_type": "percentage",
+            "discount_value": 15,
+            "start_date": "2026-03-01",
+            "end_date": "2026-06-15",
+            "is_active": true,
+            "usage_limit": 200,
+            "used_count": 0,
+            "badge_text": "-15 %",
+            "badge_color": "#dc2626",
+            "translations_note": "tour_promotions n’a pas de table de traduction dans ce projet : name/description sont une seule langue ou à dupliquer côté logique métier."
+          }
+        ]
+      }
+    }
+  ]
+}
